@@ -56,31 +56,14 @@ jobs:
   migrations:
     name: Flyway migrations
     runs-on: ubuntu-latest
-    services:
-      postgres:
-        image: postgres:16-alpine@sha256:f4610795587492cd4fb887c2dc3de301b813278bb6f616992061141b5f15ac36
-        env:
-          POSTGRES_USER: app
-          POSTGRES_PASSWORD: app
-          POSTGRES_DB: app
-        ports:
-          - 5432:5432
-        options: >-
-          --health-cmd "pg_isready -U app -d app"
-          --health-interval 5s
-          --health-timeout 5s
-          --health-retries 10
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      # Postgres and Flyway run from docker-compose.yml, the single place their image digests are
+      # pinned, so a Dependabot bump of the compose file is what CI tests. Same files `just db-up` uses.
+      - name: Start Postgres from compose
+        run: docker compose up -d --wait db
       - name: Validate and migrate with the real Flyway image
-        working-directory: .
-        run: |
-          docker run --rm --network host \
-            -v "${{ github.workspace }}/backend/db/migrations:/flyway/sql:ro" \
-            flyway/flyway:13@sha256:eab0932cf027f2482004e8f3dd21d56f95bc867b958c363eac5363fcf7326a58 \
-            -url=jdbc:postgresql://localhost:5432/app -user=app -password=app \
-            -locations=filesystem:/flyway/sql -validateMigrationNaming=true \
-            migrate validate
+        run: docker compose run --rm flyway -connectRetries=10 migrate validate
 
   image:
     name: Container image

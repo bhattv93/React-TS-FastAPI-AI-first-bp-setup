@@ -62,14 +62,14 @@ jobs:
       # Dependabot titles ("chore(deps): Bump x from 1 to 2") cannot carry a Jira key, so its pull
       # requests are exempt. The check keys on the PR author, not the actor, so a person clicking
       # "Update branch" on a Dependabot PR does not turn it red.
-      - name: PR title is a conventional commit ending with the Jira key
+      - name: PR title is a conventional commit, with the Jira key when there is one
         if: github.event_name == 'pull_request' && github.event.pull_request.user.login != 'dependabot[bot]'
         env:
           PR_TITLE: ${{ github.event.pull_request.title }}
         run: |
-          pattern='^(feat|fix|refactor|test|docs|chore|ci|build|perf)(\([a-z0-9-]+\))?!?: .+ \(AIFS-[0-9]{4}\)$'
+          pattern='^(feat|fix|refactor|test|docs|chore|ci|build|perf)(\([a-z0-9-]+\))?!?: .+( \(AIFS-[0-9]{4}\))?$'
           if ! [[ "$PR_TITLE" =~ $pattern ]]; then
-            echo "PR title must look like: feat(scope): summary (AIFS-0001)"
+            echo "PR title must look like: feat(scope): summary (AIFS-0001); the key is optional"
             echo "Got: $PR_TITLE"
             exit 1
           fi

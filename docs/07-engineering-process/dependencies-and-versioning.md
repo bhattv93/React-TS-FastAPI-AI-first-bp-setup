@@ -15,8 +15,9 @@ Tooling decision: [ADR-0003](../adr/0003-uv-and-pnpm.md).
 | Python 3.13 | `backend/.python-version`, `requires-python = ">=3.13,<3.14"` |
 | Node 22 LTS | `.nvmrc` and `"engines"` in `frontend/package.json` |
 | pnpm | `"packageManager": "pnpm@<x.y.z>"` (Corepack) |
-| Postgres | `postgres:16` in compose and CI; RDS engine version in IaC |
-| Docker images (base, compose, CI scanners) | Tag + digest in `Dockerfile`, `docker-compose.yml` and workflows |
+| Postgres | `postgres:16-alpine` pinned once in `docker-compose.yml`; CI and Testcontainers read it from there; RDS engine version in IaC |
+| Flyway | `flyway/flyway` pinned once in `docker-compose.yml`; CI runs it through `docker compose` |
+| Docker images (base, CI scanners) | Tag + digest in `Dockerfile` and workflows. One image, one pin: `test_image_pins` enforces it |
 
 ## Declaring dependencies
 
@@ -37,6 +38,8 @@ Tooling decision: [ADR-0003](../adr/0003-uv-and-pnpm.md).
 | `docker` | `/backend` | weekly | — |
 
 - Security updates are raised immediately (Dependabot alerts on).
+- Dependabot edits the compose file, so a compose bump is what CI tests. If it ever fails `test_image_pins`,
+  a digest was copied somewhere else: delete the copy and read the compose pin instead.
 - Patch updates of dev dependencies may auto-merge once `gate` is green. Everything else needs a normal review.
 - Majors get a Jira task, and their changelogs get read.
 

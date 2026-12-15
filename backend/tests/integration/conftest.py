@@ -12,6 +12,8 @@ import asyncpg
 import pytest
 from sqlalchemy.ext.asyncio import AsyncEngine, create_async_engine
 
+from tests.fixtures.images import compose_image
+
 MIGRATIONS_DIR = Path(__file__).parents[2] / "db" / "migrations"
 
 
@@ -37,7 +39,7 @@ def postgres_url() -> Iterator[str]:
         PostgresContainer,
     )
 
-    with PostgresContainer("postgres:16-alpine", driver=None) as container:
+    with PostgresContainer(compose_image("db"), driver=None) as container:
         host = container.get_container_host_ip()
         port = container.get_exposed_port(5432)
         yield (

@@ -35,12 +35,14 @@ Use `uv run ...` for Python and `pnpm ...` for Node. Never call bare `pip` or `n
 
 ## Workflow
 
-1. Every change maps to a Jira key shaped like `AIFS-0001` (4-letter project code, hyphen, 4 digits).
-2. Branch: `type/AIFS-0001/short-slug`, where type is feature, fix, refactor, chore, docs, test or ci.
+1. Map a change to a Jira key shaped like `AIFS-0001` when one exists. The key is a convention, not a gate:
+   maintenance work (deps, CI, docs) may omit it, and a template adopter may have no Jira project yet.
+2. Branch: `type/AIFS-0001/short-slug` (or `type/short-slug` without a key); type is feature, fix, refactor,
+   chore, docs, test or ci.
 3. Requirements and acceptance criteria (`AC-1`...) come from Jira; the spec is `docs/specs/AIFS-0001.md`.
-   Do not implement a story whose spec is not approved.
+   Do not implement a story that has acceptance criteria until its spec is approved.
 4. Write a failing test for each AC first, then the code.
-5. Commits and PR titles: `feat(scope): summary (AIFS-0001)` (Conventional Commits).
+5. Commits and PR titles: `feat(scope): summary (AIFS-0001)` (Conventional Commits; key when you have one).
 
 ## Definition of done
 

@@ -25,7 +25,7 @@ Every file to create in milestones M1–M6, and its purpose. Folder-internal cod
 | `.markdownlint.jsonc` | Markdown rules (line length off for tables) |
 | `cspell.json` | Project dictionary (pytest, mypy, isort, Flyway, …) |
 | `justfile` | Cross-platform task runner (works in PowerShell and bash); recipes below |
-| `docker-compose.yml` | `db` (postgres:16), `flyway` (migrate, then exit), `api` (optional) |
+| `docker-compose.yml` | `db` (postgres:16-alpine), `flyway` (migrate, then exit), `api` (optional) |
 | `.mcp.json` | Claude Code MCP: Atlassian (allowlisted in `.github/ai-policy.json`) |
 | `scripts/check_deps.py` | Dependency health and vulnerability checks shared by `just deps-check` and CI ([ADR-0010](adr/0010-vulnerability-and-dependency-health.md)) |
 | `scripts/check_ai_config.py` | Enforces context budgets: file sizes, scoped rules, skill metadata, pinned subagent models |
