@@ -77,7 +77,7 @@ jobs:
         run: |
           docker run --rm --network host \
             -v "${{ github.workspace }}/backend/db/migrations:/flyway/sql:ro" \
-            flyway/flyway:12@sha256:455c23d438811c27415f2c28052d0cc4494665a313b6faa41a7ece5242c24f10 \
+            flyway/flyway:13@sha256:eab0932cf027f2482004e8f3dd21d56f95bc867b958c363eac5363fcf7326a58 \
             -url=jdbc:postgresql://localhost:5432/app -user=app -password=app \
             -locations=filesystem:/flyway/sql -validateMigrationNaming=true \
             migrate validate
