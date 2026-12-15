@@ -36,3 +36,8 @@ updates:
     directory: /
     schedule:
       interval: weekly
+    ignore:
+      # Postgres is pinned to 16 in compose, CI, the testcontainers fixture and the docs so that
+      # local, CI and RDS match. A major bump is a deliberate story, not an automated PR.
+      - dependency-name: postgres
+        update-types: ["version-update:semver-major"]
