@@ -7,10 +7,14 @@ suggested:
 * ``.github/copilot-instructions.md`` at most 30 lines
 * each ``.claude/rules/**/*.md`` at most 60 lines and scoped with ``paths:``
 * each ``.claude/skills/<name>/SKILL.md`` at most 500 lines, ``name`` equal to its folder, a
-  ``description`` of at most 1024 characters, and ``disable-model-invocation: true`` for anything that
-  deploys or releases
-* each ``.claude/agents/<name>.md`` at most 100 lines with ``name``, ``description``, ``tools`` and a
-  pinned ``model`` (cost routing: no agent silently inherits the most expensive model)
+  ``description`` of at most 1024 characters (with ``when_to_use``, at most 1536 together), only known
+  frontmatter fields, ``disable-model-invocation: true`` for anything that deploys or releases, and
+  every agent named under ``## Delegates to`` must exist
+* each ``.claude/agents/<name>.md`` at most 100 lines with ``name``, ``description``, ``tools``,
+  ``disallowedTools`` (must include Edit and Write: an agent that writes code should be a skill), a pinned
+  ``model`` (cost routing: no agent silently inherits the most expensive model), a positive ``maxTurns``
+  (a cost cap per delegation) and only known frontmatter fields
+* unknown frontmatter fields are errors because Claude Code silently ignores them, so a typo does nothing
 * no ``CLAUDE.md`` ``@``-imports of ``docs/`` (imports load in full, every session)
 
 Usage::
@@ -33,7 +37,30 @@ RULE_LINES = 60
 SKILL_LINES = 500
 AGENT_LINES = 100
 DESCRIPTION_CHARS = 1024
+LISTING_CHARS = 1536  # description + when_to_use share one cap in the skill listing
+WRITE_TOOLS = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
 SIDE_EFFECT_WORDS = ("deploy", "release", "publish")
+# Add a field here only after confirming it against the Claude Code docs (docs/03-ai-first/tool-parity.md).
+AGENT_FIELDS = frozenset(
+    {"name", "description", "tools", "disallowedTools", "model", "maxTurns", "effort"}
+)
+SKILL_FIELDS = frozenset(
+    {
+        "name",
+        "description",
+        "when_to_use",
+        "argument-hint",
+        "disable-model-invocation",
+        "user-invocable",
+        "allowed-tools",
+        "disallowed-tools",
+        "paths",
+        "context",
+        "agent",
+        "model",
+        "effort",
+    }
+)
 
 
 def parse_frontmatter(text: str) -> dict[str, str]:
@@ -139,6 +166,61 @@ def _check_rules(root: Path) -> list[str]:
     return problems
 
 
+def _unknown_fields(name: str, meta: dict[str, str], known: frozenset[str]) -> list[str]:
+    """Flag frontmatter fields Claude Code would silently ignore.
+
+    Parameters
+    ----------
+    name : str
+        Display name of the file being checked.
+    meta : dict[str, str]
+        Parsed frontmatter.
+    known : frozenset[str]
+        Fields this repository allows.
+
+    Returns
+    -------
+    list[str]
+        One violation per unknown field.
+    """
+    return [
+        f"{name}: unknown frontmatter field `{field}` (Claude ignores it silently; "
+        "fix the spelling or add it to the allow-list in scripts/check_ai_config.py)"
+        for field in meta
+        if field not in known
+    ]
+
+
+def _delegated_agents(text: str) -> list[str]:
+    """List the agent names under a skill's ``## Delegates to`` heading.
+
+    Parameters
+    ----------
+    text : str
+        Contents of a ``SKILL.md`` file.
+
+    Returns
+    -------
+    list[str]
+        Names written as ``- `agent-name`...`` bullets before the next heading.
+    """
+    names: list[str] = []
+    inside = False
+    in_fence = False
+    for line in text.splitlines():
+        if line.lstrip().startswith("```"):
+            in_fence = not in_fence
+        elif in_fence:
+            continue  # a `#` inside a code block is a comment, not a heading
+        elif line.startswith("#"):
+            inside = line.strip().lower() == "## delegates to"
+        elif inside:
+            match = re.match(r"^[-*]\s+`([\w-]+)`", line)
+            if match:
+                names.append(match.group(1))
+    return names
+
+
 def _check_skills(root: Path) -> list[str]:
     """Check skill definitions.
 
@@ -153,10 +235,24 @@ def _check_skills(root: Path) -> list[str]:
         Violations.
     """
     problems: list[str] = []
+    agents = {path.stem for path in (root / ".claude" / "agents").glob("*.md")}
     for path in sorted((root / ".claude" / "skills").glob("*/SKILL.md")):
         name = path.relative_to(root).as_posix()
-        meta = parse_frontmatter(path.read_text(encoding="utf-8"))
+        text = path.read_text(encoding="utf-8")
+        meta = parse_frontmatter(text)
         folder = path.parent.name
+        problems += _unknown_fields(name, meta, SKILL_FIELDS)
+        problems += [
+            f"{name}: delegates to unknown agent `{agent}` (no .claude/agents/{agent}.md)"
+            for agent in _delegated_agents(text)
+            if agent not in agents
+        ]
+        listing = len(meta.get("description", "")) + len(meta.get("when_to_use", ""))
+        if listing > LISTING_CHARS:
+            problems.append(
+                f"{name}: description + when_to_use is {listing} chars; "
+                f"the skill listing truncates at {LISTING_CHARS}"
+            )
         if _lines(path) > SKILL_LINES:
             problems.append(
                 f"{name}: {_lines(path)} lines exceeds the hard limit of {SKILL_LINES}"
@@ -205,14 +301,31 @@ def _check_agents(root: Path) -> list[str]:
             )
         if meta.get("name") != path.stem:
             problems.append(f"{name}: `name` must equal the file name '{path.stem}'")
-        for required in ("description", "tools", "model"):
+        problems += _unknown_fields(name, meta, AGENT_FIELDS)
+        one_line = "use a comma-separated list on one line, not a YAML list"
+        reasons = {
+            "model": " (pin a model so cost routing is explicit)",
+            "maxTurns": " (cap the cost of one delegation)",
+            "tools": f" ({one_line})",
+            "disallowedTools": f" (state that the agent is read-only; {one_line})",
+        }
+        for required in ("description", "tools", "disallowedTools", "model", "maxTurns"):
             if not meta.get(required):
-                reason = (
-                    " (pin a model so cost routing is explicit)"
-                    if required == "model"
-                    else ""
+                problems.append(
+                    f"{name}: missing `{required}`{reasons.get(required, '')}"
                 )
-                problems.append(f"{name}: missing `{required}`{reason}")
+        turns = meta.get("maxTurns", "")
+        if turns and not re.fullmatch(r"[1-9][0-9]*", turns):
+            problems.append(f"{name}: `maxTurns` must be a positive integer")
+        writers = WRITE_TOOLS & {tool.strip() for tool in meta.get("tools", "").split(",")}
+        if writers:
+            problems.append(
+                f"{name}: read-only agents must not list {', '.join(sorted(writers))} in `tools` "
+                "(an agent that writes code should be a skill)"
+            )
+        denied = {tool.strip() for tool in meta.get("disallowedTools", "").split(",")}
+        if meta.get("disallowedTools") and not {"Edit", "Write"} <= denied:
+            problems.append(f"{name}: `disallowedTools` must include Edit and Write")
     return problems
 
 

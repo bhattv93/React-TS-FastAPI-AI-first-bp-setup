@@ -66,7 +66,7 @@ are **placeholders by design**; the shape `KEY-0000` is what matters.
 | Frontend | Done, verified | Vite 8, React 19, TS 5.9 strict, ESLint 9, Tailwind 4, React Router, TanStack Query behind hooks, typed OpenAPI client (cached per base URL), MSW, runtime `/config.json`, error boundary that resets on navigation. 30 tests |
 | PR pipeline | Done, verified | `ci.yml` -> reusable `_repo/_backend/_frontend/_security`; single required check `gate` (waits on `changes`); path filters; Trivy on the runtime image; gitleaks; actionlint; migration-immutability check; every action pinned by SHA and every image by digest (a test enforces it) |
 | Dependency health | Done, verified | `scripts/check_deps.py` (uv lock check, pip check, pip-audit, pnpm audit, from-scratch strict peers); weekly scan `security.yml`; Dependabot for uv, npm, actions, docker, docker-compose |
-| AI layer | Built, **unproven** | `CLAUDE.md` tree, 9 scoped rules, 6 skills, 3 subagents, 3 hooks, permissions, cost/telemetry/self-healing docs, ADR-0009/0011/0012 |
+| AI layer | Built, **unproven** | `CLAUDE.md` tree, 9 scoped rules, 6 skills, 5 subagents, 3 hooks, permissions, cost/telemetry/self-healing docs, ADR-0009/0011/0012 |
 | Wiz | Dormant example | Skipped unless `WIZ_ENABLED=true`; CLI syntax unverified |
 | Template mechanics | Manual | Adopters search-and-replace placeholders by hand ([11-adoption-playbook.md](11-adoption-playbook.md)) |
 | Reference feature | **Absent** | Only `/health` and `app_meta` exist |
@@ -102,7 +102,7 @@ are **placeholders by design**; the shape `KEY-0000` is what matters.
 | Types in IDE | mypy is the gate, Pylance is the IDE aid | ADR-0008 |
 | AI access | Claude Code + Copilot only, company-managed accounts, MCP allowlist (Atlassian only, URL-pinned), plugin allowlist, never send secrets/PII/production data/customer-confidential material | ADR-0009 |
 | Vulnerabilities | Scan every PR and push plus Monday 06:00 UTC; block Critical/High; SLA 7/30/90 days | ADR-0010 |
-| AI cost model | Tiered ladder, Sonnet default, Haiku for read-heavy subagents, advisor pilot, agent teams off by default | ADR-0011 |
+| AI cost model | Tiered ladder, Sonnet default, Haiku only for subagents that run and summarise (amended in AIFS-0045: judgement subagents use Sonnet, every subagent caps `maxTurns`), advisor pilot, agent teams off by default | ADR-0011 |
 | Automation | `claude-code-action` dormant until `CLAUDE_AUTOMATION_ENABLED=true`; fixes a PR branch or opens a draft PR; never merges | ADR-0012 |
 | Other | MIT licence; Tailwind; auth is a placeholder; Playwright after v1; RDS PostgreSQL; account per environment; Claude in CI via an API-key secret; branch `type/AIFS-0001/slug`; PR title `type(scope): summary (AIFS-0001)` |  |
 
@@ -160,7 +160,7 @@ IDs are work packages (`WP-`); give each a Jira-shaped key when you branch.
 |----|--------------|------|---------------------|
 | WP-B1 | Missing skills: `generate-tests`, `new-react-component`, `bugfix-from-jira`, `adr-new`, `security-triage`, `deploy-backend`, `deploy-frontend` (the last two with `disable-model-invocation`) | L | Each under 500 lines, description leads with the use case, points at a canonical example, listed in `skills-catalog.md`, passes `check_ai_config.py` |
 | WP-B2 | Skill evaluations with `skill-creator` | M | For every skill: trigger accuracy on positive and negative prompts, output check against the canonical example; results stored under `docs/03-ai-first/` |
-| WP-B3 | Subagents: `security-reviewer`, `infra-reviewer` (cap total at five) | S | Read-only tools, pinned cheap models, descriptions that route correctly |
+| WP-B3 | Subagents: `security-reviewer`, `infra-reviewer` (cap total at five) | S | **Partly done (AIFS-0045):** the review is split into `backend-reviewer`, `frontend-reviewer` and a security-aware `code-reviewer`, which fills the cap of five. `security-reviewer` and `infra-reviewer` are deferred until `infra/` exists or the cap is raised by ADR. Read-only tools, pinned models and `maxTurns`, descriptions that route correctly |
 | WP-B4 | Rules: `infra/**`, `docs/**`, Docker, security and logging | S | `paths:` scoped, under the size budget |
 | WP-B5 | Hooks: `UserPromptSubmit` secret/PII pattern guard, `PreToolUse` Bash destructive-command guard, `PreCompact` story-context keeper | M | Unit-tested like the existing hooks; documented as guard rails, not boundaries; fail-open behaviour covered by `just doctor` |
 | WP-B6 | Live-fire proof | S | A recorded session showing each hook firing (block, format, context) and each subagent delegating |

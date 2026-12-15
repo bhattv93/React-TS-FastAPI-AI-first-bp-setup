@@ -87,7 +87,7 @@ Docker.
 
 ## M4: AI layer
 
-> **Status:** largely built on branch `feature/AIFS-0040/ai-layer-and-cost-governance`: `CLAUDE.md` tree, 9 path-scoped rules, 3 hooks, 3 subagents, 6 skills, AI-config lint, `/loop` prompt, dormant Claude automation, and the cost, telemetry, agent and self-improving-loop design docs. **Remaining:** the Jira MCP connection test, a Copilot parity smoke test, `generate-tests` / `new-react-component` / `bugfix-from-jira` skills, skill evals, and the `ai-enablement/` examples.
+> **Status:** largely built on branch `feature/AIFS-0040/ai-layer-and-cost-governance`: `CLAUDE.md` tree, 9 path-scoped rules, 3 hooks, 5 subagents, 6 skills, AI-config lint, `/loop` prompt, dormant Claude automation, and the cost, telemetry, agent and self-improving-loop design docs. **Remaining:** the Jira MCP connection test, a Copilot parity smoke test, `generate-tests` / `new-react-component` / `bugfix-from-jira` skills, skill evals, and the `ai-enablement/` examples.
 
 **Exit:** a developer completes the W1 workflow ([playbook](03-ai-first/ai-workflows-playbook.md)) on a sample
 story in both Claude Code and Copilot.
@@ -105,8 +105,9 @@ story in both Claude Code and Copilot.
 - AIFS-0045 **Scaffolding skills.** AC: `new-api-endpoint`, `new-db-migration`, `new-react-page` and
   `new-react-component` produce code that passes `just check` without manual edits.
 - AIFS-0046 **Quality skills.** AC: `generate-tests`, `quality-gate` and `bugfix-from-jira` pass their evals.
-- AIFS-0047 **Subagents.** AC: `code-reviewer`, `spec-verifier`, `test-gap-finder` and `security-reviewer`
-  exist, use read-only tools and are invocable from both tools.
+- AIFS-0047 **Subagents.** AC: `backend-reviewer`, `frontend-reviewer`, `code-reviewer`, `spec-verifier` and
+  `test-triage` exist, use read-only tools and are invocable from both tools. `test-gap-finder` and
+  `security-reviewer` are deferred (five-agent cap; security is a lens in the reviewers for now).
 - AIFS-0048 **Copilot parity.** AC: the copilot-instructions pointer is ≤30 lines; VS Code flags are set;
   `just check` is the single command Copilot agent mode uses.
 - AIFS-0049 **AI-config lint + AC-coverage CI.** AC: CI enforces the size and name budgets; the PR comment lists

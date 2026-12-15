@@ -62,7 +62,9 @@ Use `uv run ...` for Python and `pnpm ...` for Node. Never call bare `pip` or `n
 - Pick the model and effort once at session start; switching mid-task discards the prompt cache.
 - Run `/clear` between stories. Delegate noisy test or lint runs to the `test-triage` subagent.
 - Use `/goal` only with a turn cap. Agent teams and workflows need maintainer approval; `ultracode` stays off.
-- Subagents: `code-reviewer`, `spec-verifier`, `test-triage`. Skills are listed by `/` autocomplete.
+- Subagents: `backend-reviewer`, `frontend-reviewer`, `code-reviewer` (cross-cutting and security),
+  `spec-verifier`, `test-triage`; when to use each: `docs/03-ai-first/agents-and-supervision.md`.
+  Skills are listed by `/` autocomplete.
 
 ## Where to read more (open on demand; do not import into context)
 

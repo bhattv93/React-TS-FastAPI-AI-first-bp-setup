@@ -2,6 +2,8 @@
 name: new-react-page
 description: Scaffold a React page with its route, data hook, service call, MSW handler and Testing Library test, following the page -> hook -> service -> client layering. Use when adding a screen or route in the frontend.
 argument-hint: "[PageName]"
+paths:
+  - "frontend/**"
 ---
 
 # New React page
@@ -23,3 +25,8 @@ argument-hint: "[PageName]"
 6. **Verify:** `just lint-frontend` and `just test-frontend`.
 
 Keep components accessible: semantic elements, labelled inputs, `role="alert"` for errors, visible focus.
+
+## Done when
+
+`just lint-frontend` and `just test-frontend` pass, the page has loading, success and error tests, every
+endpoint it calls has an MSW handler, and the route is registered in `src/routes.tsx`.

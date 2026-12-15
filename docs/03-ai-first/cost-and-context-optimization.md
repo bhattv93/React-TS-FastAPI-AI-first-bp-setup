@@ -34,7 +34,8 @@ cache and re-reads the whole conversation at full price.
 | Task | Model | Effort | Why |
 |------|-------|--------|-----|
 | Routine implementation, tests, refactors | Sonnet (project default) | default | Best cost/quality for most coding |
-| Searching, summarising logs and test output, AC-to-test mapping | Haiku (subagent) | low | Read-heavy work needs no deep reasoning |
+| Searching, summarising logs and test output | Haiku (subagent) | low | Read-heavy work needs no deep reasoning |
+| AC-to-test verdicts (`spec-verifier`), diff review (side reviewers, `code-reviewer`) | Sonnet (subagent) | medium | The covered, weak or missing call is a judgement; a wrong "covered" lets a gap through |
 | Architecture decisions, ambiguous bugs, security review | Opus | high | Pay for reasoning only where it changes the outcome |
 | Long refactor with hard decision points | Sonnet + Opus advisor | default | Strong guidance at key moments, cheap turns in between |
 | Trivial edits, renames | Sonnet | low | Thinking tokens are billed as output |

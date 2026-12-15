@@ -2,6 +2,8 @@
 name: new-api-endpoint
 description: Scaffold a FastAPI endpoint with its Pydantic schemas, service function and tests, following this repo's layering and error envelope. Use when adding or changing a REST endpoint under backend/src/app/api.
 argument-hint: "[resource] [method]"
+paths:
+  - "backend/**"
 ---
 
 # New API endpoint
@@ -26,3 +28,8 @@ instead of relying on memory; they are always current.
 
 If the endpoint needs a new table or column, use the `new-db-migration` skill first.
 Numpy docstrings with `Parameters` and `Returns` are required on public functions.
+
+## Done when
+
+`just lint-backend` and `just test-backend` pass, the new route has a success, a validation and a not-found
+test, and `just api-gen` left no uncommitted change under `frontend/src/api`.
