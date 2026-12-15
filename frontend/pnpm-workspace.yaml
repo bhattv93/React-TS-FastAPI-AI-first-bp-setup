@@ -1,2 +1,6 @@
 ﻿# Fail installs on unmet peer dependencies so the frontend toolchain stays harmonious.
 strictPeerDependencies: true
+
+# Clear pnpm-audit advisories in transitive dev tooling (eslint -> cross-spawn). Remove once eslint ships a fixed range.
+overrides:
+  cross-spawn: '>=7.1.1'
