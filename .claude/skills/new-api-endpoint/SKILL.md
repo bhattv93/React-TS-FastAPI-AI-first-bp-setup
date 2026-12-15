@@ -32,4 +32,4 @@ Numpy docstrings with `Parameters` and `Returns` are required on public function
 ## Done when
 
 `just lint-backend` and `just test-backend` pass, the new route has a success, a validation and a not-found
-test, and `just api-gen` left no uncommitted change under `frontend/src/api`.
+test, and the regenerated `frontend/src/api` files are committed (a second `just api-gen` run produces no further diff).

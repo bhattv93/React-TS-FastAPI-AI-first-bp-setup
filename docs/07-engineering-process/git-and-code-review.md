@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: tech-lead
-last-reviewed: 2026-10-24
+last-reviewed: 2026-12-15
 ---
 
 # Git Workflow and Code Review
@@ -54,7 +54,7 @@ flowchart LR
 
 | Step | Who | Focus |
 |------|-----|-------|
-| Self-review | Author (and the reviewer and `spec-verifier` subagents) | Gates, AC coverage, diff hygiene |
+| Self-review | Author (and the `backend-reviewer`, `frontend-reviewer`, `code-reviewer` and `spec-verifier` subagents) | Gates, AC coverage, diff hygiene |
 | AI review | Copilot code review; Claude action (optional) | Bugs, edge cases, conventions, security smells |
 | Human review | CODEOWNER | **Business logic vs ACs**, design, naming, maintainability, test *quality*. Don't re-check what the gates already enforce |
 

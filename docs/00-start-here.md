@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: tech-lead
-last-reviewed: 2026-10-24
+last-reviewed: 2026-12-15
 ---
 
 # Start Here
@@ -39,7 +39,7 @@ about a half day for labs 1 to 4 and a day for the full path.
 | **4. Spec a story** | Turn a Jira story into a spec | Run `/jira-story-to-spec` on a sample story ([templates](04-spec-driven-development/templates/story.md)); review it | A draft spec with every AC in the test plan and no invented criteria |
 | **5. Build test-first** | Implement an approved spec | Run `/implement-from-spec`, optionally with `/goal ... or stop after 15 turns` | Every AC has a passing test; `spec-verifier` reports no gaps |
 | **6. Change the schema** | Add a table safely | Use the `new-db-migration` skill, then `just db-up` and the drift test | Migration applied by Flyway; model and SQL agree |
-| **7. Review and ship** | Hand over a reviewable PR | Run `/pr-ready`; read the `code-reviewer` findings | A PR body with an AC-to-test table; all gates green |
+| **7. Review and ship** | Hand over a reviewable PR | Run `/pr-ready`; read the reviewer findings (`backend-reviewer`, `frontend-reviewer`, `code-reviewer`) | A PR body with an AC-to-test table; all gates green |
 | **8. See the cost** | Understand where tokens go | Run `/usage`; read [cost guide](03-ai-first/cost-and-context-optimization.md); try `test-triage` vs raw output | You can say which habit would save the most on your last session |
 | **9. Improve** | Close the loop | Run `/insights`; fill the [insights review](templates/insights-review.md); propose one rule/skill change by PR | One concrete, testable improvement |
 | **10. Operate** (later) | Deploy and observe | [CI](06-delivery/ci.md), [AWS](06-delivery/aws-backend.md), [observability](06-delivery/observability.md) | Planned with milestones M5 and M6 |

@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: tech-lead
-last-reviewed: 2026-10-24
+last-reviewed: 2026-12-15
 ---
 
 # Agents, Advisor and Supervision

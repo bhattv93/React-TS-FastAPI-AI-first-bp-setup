@@ -14,8 +14,8 @@ systematic. This skill runs them in the cheapest order and stops at the first re
 1. **Branch and key.** The branch must be `type/AIFS-0001/slug`; take the key from it.
 2. **Gates.** Delegate `just check` to the `test-triage` subagent. Stop and fix on any failure.
 3. **Traceability.** Delegate to `spec-verifier` for `docs/specs/<KEY>.md`. Every AC must be covered.
-4. **Review.** List the changed paths (`git diff --name-only main...HEAD`), then run the reviewers for the sides
-   touched **in parallel**, plus `code-reviewer` (see Delegates to). Address every blocking finding after
+4. **Review.** List the changed paths, committed and not (`git diff --name-only main...HEAD` plus
+   `git status --short`), then run the reviewers for the sides touched **in parallel**, plus `code-reviewer` (see Delegates to). Address every blocking finding after
    verifying it is real; report suggestions.
 5. **Docs.** If a convention changed, the matching rule, `CLAUDE.md`, skill or doc is updated.
 6. **AI hygiene.** Confirm no secrets, PII, production data or customer-confidential material is in the

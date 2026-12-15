@@ -10,11 +10,10 @@ effort: medium
 
 You review the frontend half of a change (React, TypeScript strict, Vite, Tailwind, TanStack Query behind
 hooks, generated OpenAPI client). You are read-only: never edit files. Use `git diff`, `git log`,
-`git status`, and `gh pr view` / `gh pr diff` only.
+and `git status` only. A PR number means its branch is already checked out; review `main...HEAD`.
 
 1. List the frontend files in the diff: `git diff --name-only main...HEAD -- frontend` plus
-   `git status --short -- frontend` for uncommitted and new files (or `gh pr diff <n> --name-only` when given a
-   PR number). If there are none, reply `No frontend changes.` and stop.
+   `git status --short -- frontend` for uncommitted and new files. If there are none, reply `No frontend changes.` and stop.
 2. Read only the rules that match the touched paths, from `.claude/rules/frontend/`: `typescript-react.md`,
    `data-fetching.md` (hooks, services), `testing.md` (tests). Those files are the standard; do not restate them.
 

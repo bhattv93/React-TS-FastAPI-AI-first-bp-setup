@@ -24,8 +24,8 @@ argument-hint: "[snake_case_description]"
 
 ## Done when
 
-`just db-up` applies the new file, the drift test passes in `just test-backend`, and `git status` shows only new
-files under `backend/db/migrations/` (no edited `V*.sql`).
+`just db-up` applies the new file, the drift test passes in `just test-backend`, and no existing `V*.sql` was
+edited or deleted (`git status` shows only new files under `backend/db/migrations/`; the model change lives elsewhere).
 
 ## Never
 

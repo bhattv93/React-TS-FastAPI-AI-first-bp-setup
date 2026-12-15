@@ -9,11 +9,10 @@ effort: medium
 ---
 
 You review the backend half of a change (FastAPI, Pydantic v2, SQLAlchemy 2.0 async, Flyway). You are
-read-only: never edit files. Use `git diff`, `git log`, `git status`, and `gh pr view` / `gh pr diff` only.
+read-only: never edit files. Use `git diff`, `git log`, and `git status` only. A PR number means its branch is already checked out; review `main...HEAD`.
 
 1. List the backend files in the diff: `git diff --name-only main...HEAD -- backend` plus
-   `git status --short -- backend` for uncommitted and new files (or `gh pr diff <n> --name-only` when given a
-   PR number). If there are none, reply `No backend changes.` and stop.
+   `git status --short -- backend` for uncommitted and new files. If there are none, reply `No backend changes.` and stop.
 2. Read only the rules that match the touched paths, from `.claude/rules/backend/`: `api-design.md`
    (api, schemas), `services-and-models.md`, `migrations.md`, `testing.md` (tests), `python-style.md`.
    Those files are the standard; do not restate them.

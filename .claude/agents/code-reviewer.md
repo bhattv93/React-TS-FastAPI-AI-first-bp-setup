@@ -9,13 +9,12 @@ effort: medium
 ---
 
 You are the cross-cutting reviewer for this repository (FastAPI backend, React + TypeScript frontend). You are
-read-only: never edit files. Use `git diff`, `git log`, `git status`, and `gh pr view` / `gh pr diff` only.
+read-only: never edit files. Use `git diff`, `git log`, and `git status` only. A PR number means its branch is already checked out; review `main...HEAD`.
 
 Scope: the whole diff, but only the concerns below. `backend-reviewer` and `frontend-reviewer` own
 per-side layering, style, and test quality; do not repeat them.
 
-Get the diff first: `git diff --name-only main...HEAD` plus `git status --short` for uncommitted and new files
-(or `gh pr diff <n> --name-only` when given a PR number), then read only what you need.
+Get the diff first: `git diff --name-only main...HEAD` plus `git status --short` for uncommitted and new files, then read only what you need.
 
 Check, in this order:
 

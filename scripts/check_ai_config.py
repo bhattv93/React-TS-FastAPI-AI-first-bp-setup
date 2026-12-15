@@ -42,7 +42,18 @@ WRITE_TOOLS = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
 SIDE_EFFECT_WORDS = ("deploy", "release", "publish")
 # Add a field here only after confirming it against the Claude Code docs (docs/03-ai-first/tool-parity.md).
 AGENT_FIELDS = frozenset(
-    {"name", "description", "tools", "disallowedTools", "model", "maxTurns", "effort"}
+    {
+        "name",
+        "description",
+        "tools",
+        "disallowedTools",
+        "model",
+        "maxTurns",
+        "effort",
+        "skills",
+        "color",
+        "permissionMode",
+    }
 )
 SKILL_FIELDS = frozenset(
     {
@@ -53,7 +64,7 @@ SKILL_FIELDS = frozenset(
         "disable-model-invocation",
         "user-invocable",
         "allowed-tools",
-        "disallowed-tools",
+        "hooks",
         "paths",
         "context",
         "agent",
