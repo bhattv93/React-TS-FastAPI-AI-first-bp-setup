@@ -8,7 +8,7 @@ Shared Claude Code configuration for this repository. GitHub Copilot in VS Code 
 | `settings.local.json` | Your personal overrides | Gitignored; never commit |
 | `rules/` | Path-scoped conventions that load only when matching files are touched | Present |
 | `skills/` | Reusable workflows: spec, implement, endpoint, migration, page, PR-ready | Present (more planned) |
-| `agents/` | Model-routed subagents: code-reviewer, spec-verifier, test-triage | Present |
+| `agents/` | Model-routed, read-only subagents: backend-reviewer, frontend-reviewer, code-reviewer, spec-verifier, test-triage | Present |
 | `hooks/` | Deterministic guards: protected files, formatting, story context | Present |
 | `loop.md` | Default prompt for `/loop` (babysit the current PR) | Present |
 

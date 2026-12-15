@@ -1,26 +1,33 @@
 ---
 status: draft
 owner: tech-lead
-last-reviewed: 2026-10-24
+last-reviewed: 2026-12-15
 ---
 
 # Subagents, Hooks, Permissions and MCP
 
 ## Subagents (`.claude/agents/*.md`)
 
-> **Built:** `code-reviewer` (Sonnet), `spec-verifier` (Haiku), `test-triage` (Haiku). The other rows are planned. Every agent pins a model; the lint enforces it. See [agents-and-supervision.md](agents-and-supervision.md).
+> **Built:** `backend-reviewer`, `frontend-reviewer`, `code-reviewer` and `spec-verifier` (Sonnet), `test-triage` (Haiku). The other rows are planned. Every agent pins `model` and `maxTurns` and declares `disallowedTools`; the lint enforces it. When to invoke each: [the delegation map](agents-and-supervision.md#when-to-invoke-which-agent-the-delegation-map).
 
 Subagents run in their own context window. Use them for specialist work whose intermediate output shouldn't
 pollute the main session. VS Code Copilot also reads this folder (Claude agent format).
 
 | Agent | Tools | Purpose | Typical caller |
 |-------|-------|---------|----------------|
-| `code-reviewer` | `Read, Grep, Glob, Bash(git diff *)` | Reviews the diff against layering, rules, security basics and test quality. Returns ranked findings | `pr-ready` skill, or a human before pushing |
+| `backend-reviewer` | `Read, Grep, Glob, Bash` (read-only by `disallowedTools` and permissions) | Reviews `backend/**` against the backend rules, with a backend security lens. Returns at most 30 lines | `pr-ready`, or a human before pushing |
+| `frontend-reviewer` | same | Reviews `frontend/**` against the frontend rules, with a frontend security lens. Returns at most 30 lines | `pr-ready`, or a human before pushing |
+| `code-reviewer` | same | Cross-cutting and security: spec fidelity, contracts between layers, secrets and PII, dependencies, docs in sync | `pr-ready`, always alongside the side reviewers |
 | `spec-verifier` | Read, Grep, Glob | Checks that every `AC-n` in `docs/specs/<KEY>.md` has at least one test marked with it, and that it asserts the behaviour | `implement-from-spec`, `pr-ready` |
 | `test-gap-finder` | `Read, Grep, Glob, Bash(uv run pytest --cov *), Bash(pnpm test *)` | Finds untested branches and proposes test cases (doesn't write them) | `generate-tests` |
-| `security-reviewer` | Read, Grep, Glob | OWASP-style pass: injection, authz gaps, secrets, unsafe deserialization, CORS | `pr-ready` for PRs labelled `security` |
+| `security-reviewer` | Read, Grep, Glob | **Deferred:** security is a lens inside the three reviewers until the five-agent cap is revisited. OWASP-style pass: injection, authz gaps, secrets, unsafe deserialization, CORS | `pr-ready` for PRs labelled `security` |
 
 Rules:
+
+- Pin `model` and `maxTurns`, declare `disallowedTools: Edit, Write, NotebookEdit`, and give the agent an output
+  budget. `tools` cannot restrict `Bash` by command pattern; permissions in `settings.json` do that.
+- Claude Code ignores frontmatter fields it does not know, silently. The lint allow-lists the fields in use, so a
+  typo fails the check.
 
 - Use read-only tools by default. An agent that writes code should be a skill instead.
 - Keep each file ≤100 lines, with the description written as *when to delegate*.

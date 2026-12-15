@@ -40,7 +40,8 @@ def _compliant(root: Path) -> None:
     _write(
         root,
         ".claude/agents/reviewer.md",
-        "---\nname: reviewer\ndescription: Reviews.\ntools: Read\nmodel: haiku\n---\nBody\n",
+        "---\nname: reviewer\ndescription: Reviews.\ntools: Read\n"
+        "disallowedTools: Edit, Write\nmodel: haiku\nmaxTurns: 10\n---\nBody\n",
     )
 
 
@@ -120,10 +121,129 @@ def test_agents_must_pin_a_model_and_least_privilege_tools(
     _write(
         tmp_path,
         ".claude/agents/mismatch.md",
-        "---\nname: nope\ndescription: x\ntools: Read\nmodel: haiku\n---\n",
+        "---\nname: nope\ndescription: x\ntools: Read\ndisallowedTools: Edit\n"
+        "model: haiku\nmaxTurns: 5\n---\n",
     )
     problems = "\n".join(lint.check(tmp_path))
     assert "loose.md: missing `tools`" in problems
     assert "loose.md: missing `model` (pin a model" in problems
     assert "`name` must equal the file name 'mismatch'" in problems
     assert lint.main(["check", str(tmp_path)]) == 1
+
+
+def test_agents_need_a_turn_cap_and_an_explicit_write_deny(
+    lint: ModuleType, tmp_path: Path
+) -> None:
+    _compliant(tmp_path)
+    _write(
+        tmp_path,
+        ".claude/agents/uncapped.md",
+        "---\nname: uncapped\ndescription: x\ntools: Read\nmodel: haiku\n---\n",
+    )
+    _write(
+        tmp_path,
+        ".claude/agents/zero.md",
+        "---\nname: zero\ndescription: x\ntools: Read\ndisallowedTools: Edit, Write\n"
+        "model: haiku\nmaxTurns: 0\n---\n",
+    )
+    _write(
+        tmp_path,
+        ".claude/agents/leaky.md",
+        "---\nname: leaky\ndescription: x\ntools: Read\ndisallowedTools: Edit\n"
+        "model: haiku\nmaxTurns: 5\n---\n",
+    )
+    for name, turns in {"word": "abc", "negative": "-3", "unicode": "²"}.items():
+        _write(
+            tmp_path,
+            f".claude/agents/{name}.md",
+            f"---\nname: {name}\ndescription: x\ntools: Read\n"
+            f"disallowedTools: Edit, Write\nmodel: haiku\nmaxTurns: {turns}\n---\n",
+        )
+    _write(
+        tmp_path,
+        ".claude/agents/listed.md",
+        "---\nname: listed\ndescription: x\ntools: Read\ndisallowedTools:\n"
+        "  - Edit\n  - Write\nmodel: haiku\nmaxTurns: 5\n---\n",
+    )
+    problems = "\n".join(lint.check(tmp_path))
+    assert "uncapped.md: missing `maxTurns` (cap the cost" in problems
+    assert "uncapped.md: missing `disallowedTools`" in problems
+    assert "zero.md: `maxTurns` must be a positive integer" in problems
+    for name in ("word", "negative", "unicode"):
+        assert f"{name}.md: `maxTurns` must be a positive integer" in problems
+    assert "leaky.md: `disallowedTools` must include Edit and Write" in problems
+    assert "listed.md: missing `disallowedTools` (" in problems
+    assert "comma-separated list on one line" in problems
+
+
+def test_read_only_agents_must_not_list_write_tools(
+    lint: ModuleType, tmp_path: Path
+) -> None:
+    _compliant(tmp_path)
+    _write(
+        tmp_path,
+        ".claude/agents/writer.md",
+        "---\nname: writer\ndescription: x\ntools: Read, Write\n"
+        "disallowedTools: Edit, Write\nmodel: haiku\nmaxTurns: 5\n---\n",
+    )
+    problems = "\n".join(lint.check(tmp_path))
+    assert "writer.md: read-only agents must not list Write in `tools`" in problems
+
+
+def test_unknown_frontmatter_fields_are_flagged_because_claude_ignores_them(
+    lint: ModuleType, tmp_path: Path
+) -> None:
+    _compliant(tmp_path)
+    _write(
+        tmp_path,
+        ".claude/agents/typo.md",
+        "---\nname: typo\ndescription: x\ntools: Read\ndisallowedTools: Edit, Write\n"
+        "model: haiku\nmaxTurn: 5\nmaxTurns: 5\n---\n",
+    )
+    _write(
+        tmp_path,
+        ".claude/skills/typo/SKILL.md",
+        "---\nname: typo\ndescription: x\ndisable-model-invokation: true\n---\n",
+    )
+    problems = "\n".join(lint.check(tmp_path))
+    assert "typo.md: unknown frontmatter field `maxTurn`" in problems
+    assert "typo/SKILL.md: unknown frontmatter field `disable-model-invokation`" in (
+        problems
+    )
+
+
+def test_skill_trigger_text_shares_one_listing_budget(
+    lint: ModuleType, tmp_path: Path
+) -> None:
+    _compliant(tmp_path)
+    _write(
+        tmp_path,
+        ".claude/skills/long/SKILL.md",
+        "---\nname: long\ndescription: "
+        + "d" * 800
+        + "\nwhen_to_use: "
+        + "w" * 800
+        + "\n---\n",
+    )
+    problems = "\n".join(lint.check(tmp_path))
+    assert "long/SKILL.md: description + when_to_use is 1600 chars" in problems
+
+
+def test_skill_delegates_to_names_must_be_real_agents(
+    lint: ModuleType, tmp_path: Path
+) -> None:
+    _compliant(tmp_path)
+    _write(
+        tmp_path,
+        ".claude/skills/new-thing/SKILL.md",
+        "---\nname: new-thing\ndescription: Scaffold a thing.\n---\n# New thing\n\n"
+        "## Delegates to\n\n- `reviewer`: after the diff exists.\n"
+        "- `ghost-agent`: never defined.\n\n```bash\n# a comment, not a heading\n```\n\n"
+        "- `after-fence`: still inside the section.\n\n"
+        "## Done when\n\n- `not-an-agent` is fine here.\n",
+    )
+    problems = "\n".join(lint.check(tmp_path))
+    assert "new-thing/SKILL.md: delegates to unknown agent `ghost-agent`" in problems
+    assert "unknown agent `after-fence`" in problems
+    assert "unknown agent `reviewer`" not in problems
+    assert "not-an-agent" not in problems

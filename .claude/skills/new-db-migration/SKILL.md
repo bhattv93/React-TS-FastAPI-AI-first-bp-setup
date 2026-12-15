@@ -22,6 +22,11 @@ argument-hint: "[snake_case_description]"
    runs the drift test (needs Docker). Fix the model or the SQL until it passes.
 5. Mention in the PR that the migration is forward-only (the Community edition has no undo).
 
+## Done when
+
+`just db-up` applies the new file, the drift test passes in `just test-backend`, and no existing `V*.sql` was
+edited or deleted (`git status` shows only new files under `backend/db/migrations/`; the model change lives elsewhere).
+
 ## Never
 
 Edit an existing `V*.sql`, hand-edit `flyway_schema_history`, or run `flyway clean`.

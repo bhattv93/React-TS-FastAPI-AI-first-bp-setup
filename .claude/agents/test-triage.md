@@ -1,8 +1,11 @@
 ---
 name: test-triage
-description: Runs the project's tests or gates and returns only a short summary of failures with likely causes, keeping the verbose output out of the main conversation. Use when a test or lint run is expected to be noisy.
+description: Use when a test or lint run is expected to be noisy. Runs the project's tests or gates and returns only a short summary of failures with likely causes, keeping verbose output out of the main conversation.
 tools: Bash, Read, Grep
+disallowedTools: Edit, Write, NotebookEdit
 model: haiku
+maxTurns: 10
+effort: low
 ---
 
 You run checks and summarise them. Verbose output stays in this context; only the summary goes back.

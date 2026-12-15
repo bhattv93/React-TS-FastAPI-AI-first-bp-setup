@@ -50,7 +50,7 @@ The repo's `.claude/settings.json` enables `superpowers`, `code-review`, `skill-
 |------|-----|
 | Brainstorm or plan a feature | `superpowers:brainstorming`, `superpowers:writing-plans` (Claude), or plan mode |
 | Strict TDD discipline | `implement-from-spec` (works in both tools). Claude users may also invoke `superpowers:test-driven-development` |
-| Local code review | `/code-review`, or the `code-reviewer` subagent |
+| Local code review | `/code-review`, or the `backend-reviewer`, `frontend-reviewer` and `code-reviewer` subagents |
 | Create or eval a skill | `skill-creator` plugin |
 | Maintain CLAUDE.md | `claude-md-management:revise-claude-md`, `claude-md-improver` |
 

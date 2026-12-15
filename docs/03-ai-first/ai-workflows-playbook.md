@@ -19,7 +19,7 @@ flowchart LR
   D -->|changes| A
   D -->|approved| E[/implement-from-spec AIFS-0001/]
   E --> F[failing test per AC → code → just check]
-  F --> G[/pr-ready/<br/>code-reviewer + spec-verifier]
+  F --> G[/pr-ready/<br/>side reviewers + code-reviewer + spec-verifier]
   G --> H[PR: CI gates + Copilot/Claude review + CODEOWNER]
   H --> I[Merge → deploy dev]
 ```
@@ -59,7 +59,7 @@ after the backend change.
 
 ## W6. Review
 
-- Before pushing: run `/code-review` locally, or ask Claude to use the `code-reviewer` subagent.
+- Before pushing: run `/code-review` locally, or ask Claude to use the `backend-reviewer` or `frontend-reviewer` subagent for the side you changed, plus `code-reviewer`.
 - On the PR: Copilot code review (it reads `.github/copilot-instructions.md`) and/or the Claude review job.
   Then **human CODEOWNER approval is always required**. AI review never replaces it.
 

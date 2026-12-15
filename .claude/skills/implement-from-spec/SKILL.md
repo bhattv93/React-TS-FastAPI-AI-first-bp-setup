@@ -28,7 +28,14 @@ you review behaviour instead of guessing. Doing it criterion by criterion keeps 
 4. **Gates.** Run `just check`. For noisy output delegate to the `test-triage` subagent. Fix failures at
    the cause; never weaken a gate, lower a threshold or edit a generated file.
 5. **Verify traceability.** Delegate to the `spec-verifier` subagent; close any gap it reports.
-6. Hand off to `/pr-ready`.
+6. Hand off to `/pr-ready`, which runs the side reviewers for the paths you changed.
+
+## Delegates to
+
+When to invoke each: [delegation map](../../../docs/03-ai-first/agents-and-supervision.md#when-to-invoke-which-agent-the-delegation-map).
+
+- `test-triage`: step 4, when the gate output is noisy.
+- `spec-verifier`: step 5, once every AC has a test.
 
 ## Long stories: use a goal with a cap
 

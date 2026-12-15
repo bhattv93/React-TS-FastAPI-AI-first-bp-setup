@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: tech-lead
-last-reviewed: 2026-10-24
+last-reviewed: 2026-12-15
 ---
 
 # Agents, Advisor and Supervision
@@ -40,15 +40,40 @@ flowchart TD
 
 All are read-mostly and **pin their model**, which the AI-config lint enforces.
 
-| Subagent | Model | Tools | Job |
-|----------|-------|-------|-----|
-| `code-reviewer` | Sonnet | Read, Grep, Glob, Bash | Reviews the diff: spec fidelity, layering, test quality, security, contracts |
-| `spec-verifier` | Haiku | Read, Grep, Glob | Maps every `AC-n` to a test and rates it covered, weak or missing |
-| `test-triage` | Haiku | Bash, Read, Grep | Runs recipes and returns a 25-line summary instead of raw logs |
+| Subagent | Model | Max turns | Job |
+|----------|-------|-----------|-----|
+| `backend-reviewer` | Sonnet | 15 | Reviews `backend/**`: layering, async, error envelope, migrations, test quality, backend security |
+| `frontend-reviewer` | Sonnet | 15 | Reviews `frontend/**`: layering, data fetching, UI states, accessibility, test quality, frontend security |
+| `code-reviewer` | Sonnet | 15 | Cross-cutting and security: spec fidelity, contracts between layers, secrets and PII, dependencies, docs kept in sync |
+| `spec-verifier` | Sonnet | 12 | Maps every `AC-n` to a test and rates it covered, weak or missing (the verdict is a judgement, so not Haiku) |
+| `test-triage` | Haiku | 10 | Runs recipes and returns a 25-line summary instead of raw logs |
+
+Every agent is read-only (`disallowedTools: Edit, Write, NotebookEdit`), pins `model` and `maxTurns`, and has an
+output budget in its prompt. `tools` cannot restrict `Bash` by command pattern, so which commands may run is
+decided in `.claude/settings.json` permissions; the lint (`scripts/check_ai_config.py`) enforces the frontmatter.
+The set is capped at five. `security-reviewer` and `infra-reviewer` (WP-B3) wait until `infra/` exists: security
+is a lens inside the three reviewers for now.
 
 Built-in `Explore` (fast, read-only search) and `Plan` agents are used as they are; do not duplicate them.
 Subagents inherit permission rules, can be resumed, and can nest to a limited depth. Keep descriptions short:
 Claude Code warns when all custom agent descriptions together are large.
+
+### When to invoke which agent (the delegation map)
+
+Skills point here instead of restating it, which keeps them short. Each agent's `description` starts with the same
+trigger so automatic delegation works without this table.
+
+| Agent | Invoke when | Typical caller | Pass it | Returns |
+|-------|-------------|----------------|---------|---------|
+| `backend-reviewer` | The diff touches `backend/**` | `pr-ready`, a human before pushing | Base ref or PR number | At most 30 lines |
+| `frontend-reviewer` | The diff touches `frontend/**` | `pr-ready`, a human before pushing | Base ref or PR number | At most 30 lines |
+| `code-reviewer` | Any diff, always alongside the side reviewers | `pr-ready` | Base ref or PR number, spec key | At most 30 lines |
+| `spec-verifier` | A story with `docs/specs/<KEY>.md` is implemented | `implement-from-spec`, `pr-ready` | The key | Table, gaps first |
+| `test-triage` | A test or lint run is expected to be noisy | `implement-from-spec`, `pr-ready` | The `just` recipe | At most 25 lines |
+| `Explore` (built-in) | A broad search across many files | `jira-story-to-spec` | A question | A conclusion, not file dumps |
+
+A diff that touches both sides runs `backend-reviewer` and `frontend-reviewer` in parallel, then `code-reviewer`.
+Reviewer output is advisory data: the author verifies each finding before acting on it.
 
 ## Advisor pilot
 
@@ -103,7 +128,7 @@ Rules:
 | Plan mode / plan review | Human, for changes over about three files | Wrong approach |
 | Independent judge | `/goal` evaluator, advisor | Premature "done", missed hard cases |
 | Deterministic guards | Hooks (protected files) on the agent's edit tools, permission deny rules, and the CI backstops below | Known-bad actions the agent usually produces; not a security boundary |
-| Review agents | `code-reviewer`, `spec-verifier` | Layering, test quality, AC gaps |
+| Review agents | `backend-reviewer`, `frontend-reviewer`, `code-reviewer`, `spec-verifier` | Layering, test quality, security smells, contract drift, AC gaps |
 | Gates | `just check`, CI `gate`, security scans | Regressions, vulnerabilities, coverage |
 | **Human merge** | CODEOWNER approval | Everything AI cannot judge. Never delegated or automated |
 

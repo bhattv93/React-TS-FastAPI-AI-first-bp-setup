@@ -32,6 +32,13 @@ expensive or too weak. We also need to see which team spends what, and prove tha
    ([usage-telemetry-and-chargeback.md](../03-ai-first/usage-telemetry-and-chargeback.md)).
 7. Judge changes on a **scorecard** of speed, quality and cost together.
 
+## Amendments
+
+- **2026-12-15 (AIFS-0045):** decision 2 is refined. Haiku stays for subagents that only run commands and
+  summarise output (`test-triage`). Subagents whose result is a judgement (`spec-verifier`, the reviewers) use
+  Sonnet, because a confident wrong verdict costs more downstream than the tokens saved. Every subagent also pins
+  `maxTurns`, so each delegation has a cost cap. The lint enforces that `model` and `maxTurns` are pinned; the Sonnet-for-judgement choice itself is a review convention, not a lint rule.
+
 ## Alternatives considered
 
 | Option | Pros | Cons |

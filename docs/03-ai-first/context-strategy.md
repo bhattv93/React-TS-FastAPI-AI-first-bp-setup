@@ -36,7 +36,7 @@ flowchart TD
 | Folder `CLAUDE.md` | On demand, when the agent reads files in that folder | ≤100 lines | Backend: layering, `uv run` commands, test layout. Frontend: layering, `pnpm` scripts, client generation |
 | `.claude/rules/**.md` with `paths:` | When matching files are touched | ≤60 lines, one topic | `backend/python-style.md` (`backend/**/*.py`), `frontend/react-components.md` (`frontend/src/components/**`) |
 | Skills | Description always; body only when invoked | SKILL.md ≤500 lines (target ≤200) | `new-api-endpoint`, `jira-story-to-spec` |
-| Subagents | Only when delegated; separate context window | ≤100 lines | `code-reviewer`, `spec-verifier` |
+| Subagents | Only when delegated; separate context window | ≤100 lines | `backend-reviewer`, `frontend-reviewer`, `code-reviewer`, `spec-verifier` |
 | Hooks / CI | Never in context; deterministic | n/a | Format on edit; block edits to applied migrations |
 
 **Rule of thumb:** if you would write "IMPORTANT" or "NEVER" in a markdown file, it probably belongs in a hook
@@ -44,7 +44,7 @@ or a CI gate. Instruction files are advisory; hooks and CI are enforced.
 
 ## Planned files
 
-> **Built:** the three `CLAUDE.md` files, the `backend/`, `frontend/` and `ci/` rule files listed in `.claude/rules/` (named by topic, for example `python-style.md`), three subagents, six skills, three hooks. The tree below is the original plan; `infra/` files wait for milestone M5.
+> **Built:** the three `CLAUDE.md` files, the `backend/`, `frontend/` and `ci/` rule files listed in `.claude/rules/` (named by topic, for example `python-style.md`), five subagents, six skills, three hooks. The tree below is the original plan; `infra/` files wait for milestone M5.
 
 ```text
 CLAUDE.md                                   # ≤150 lines
