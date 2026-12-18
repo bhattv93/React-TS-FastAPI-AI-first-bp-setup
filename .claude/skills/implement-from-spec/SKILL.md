@@ -12,7 +12,7 @@ you review behaviour instead of guessing. Doing it criterion by criterion keeps 
 
 ## Preconditions (stop if any fails)
 
-- `docs/specs/<KEY>.md` exists and has `status: approved`.
+- `just spec-check <KEY> --approved` passes: the spec exists, is approved, and has no open questions.
 - The branch is `type/<KEY>/slug`, not `main`.
 
 ## Steps
@@ -27,7 +27,9 @@ you review behaviour instead of guessing. Doing it criterion by criterion keeps 
    (`just db-new <name>`) in the same change.
 4. **Gates.** Run `just check`. For noisy output delegate to the `test-triage` subagent. Fix failures at
    the cause; never weaken a gate, lower a threshold or edit a generated file.
-5. **Verify traceability.** Delegate to the `spec-verifier` subagent; close any gap it reports.
+5. **Verify traceability.** Run `just ac-trace <KEY>`: it lists the tests tagged with each criterion and fails
+   on any untagged one. Then delegate to the `spec-verifier` subagent with that table, to judge whether each
+   test really asserts its criterion; close any gap either reports.
 6. Hand off to `/pr-ready`, which runs the side reviewers for the paths you changed.
 
 ## Delegates to

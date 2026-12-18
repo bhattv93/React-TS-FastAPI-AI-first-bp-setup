@@ -60,7 +60,26 @@ dev: db-up
 # ---------------------------------------------------------------- quality gates
 
 # Everything CI runs. Run this before opening a PR.
-check: check-backend check-frontend api-check check-ai-policy check-ai-config check-links
+check: check-backend check-frontend api-check check-ai-policy check-ai-config check-links check-migrations
+
+# Flyway safety rules: named constraints and indexes, no unannotated DROP/TRUNCATE/DELETE, CONCURRENTLY
+# outside a transaction. Add `--base main` to also fail on edits to migrations already on main.
+check-migrations *args:
+    uv run --project backend python .claude/skills/new-db-migration/scripts/check_migration.py {{args}}
+
+# ---------------------------------------------------------------- story workflow
+
+# Validate docs/specs/<KEY>.md (key defaults to the branch's). Add `--approved` before implementing.
+spec-check *args:
+    uv run --project backend python scripts/story_tools.py check {{args}}
+
+# Map every AC/NFR of the spec to the tests tagged with it; fails when one has none.
+ac-trace *args:
+    uv run --project backend python scripts/story_tools.py trace {{args}}
+
+# Print the branch's key, spec, changed sides and the reviewers to run before a PR.
+change-scope *args:
+    uv run --project backend python scripts/story_tools.py scope {{args}}
 
 # Fail if a Markdown file links to a file or heading that does not exist (internal links only; no network).
 check-links:

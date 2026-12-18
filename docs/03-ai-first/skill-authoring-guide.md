@@ -1,7 +1,7 @@
 ---
 status: draft
 owner: tech-lead
-last-reviewed: 2026-10-24
+last-reviewed: 2026-12-19
 ---
 
 # Skill Authoring Guide
@@ -22,12 +22,21 @@ standard (agentskills.io), which VS Code Copilot also implements.
 
 ```text
 <name>/
-├── SKILL.md        # required. Frontmatter + concise instructions
-├── reference.md    # optional, detailed material, read only when SKILL.md says so
-├── examples.md     # optional, worked examples
-├── templates/      # optional, files to copy and fill
-└── scripts/        # optional, deterministic helpers. Executed, not loaded into context
+├── SKILL.md        # required. Frontmatter + the procedure; links each file below with "read when…"
+├── references/     # optional. Expertise read on demand: principles, worked examples, pitfalls
+├── scripts/        # optional. Deterministic checks and generators. Executed; only output enters context
+├── assets/         # optional. Files copied into output that live nowhere else in the repo
+└── evals/          # trigger.json and evals.json (see section 5)
 ```
+
+This follows Anthropic's skill best practices (progressive disclosure) and
+[ADR-0013](../adr/0013-template-core-and-stack-packs.md): `SKILL.md` stays generic and short, and project- or
+stack-specific depth goes in `references/` and `scripts/`. Do not add a template file that duplicates code
+already in the repo; point at the canonical example instead, so the two cannot drift.
+
+`just check-ai-config` enforces the bundle: every mentioned `references/`, `scripts/`, `assets/` or `evals/`
+file exists, references stay **one level deep** (a reference never links to another reference), a reference
+over 100 lines opens with a `## Contents` heading, paths use forward slashes, and scripts are Python or Node.
 
 ## 3. Frontmatter rules
 
@@ -51,15 +60,17 @@ argument-hint: "[resource] [method]"
 
 ## 4. Body rules
 
-1. **≤500 lines (hard), ≤200 (target).** Move depth into `reference.md` and say exactly when to read it:
-   "Before writing the service, read `reference.md#error-envelope`."
+1. **≤500 lines (hard), ≤200 (target).** Move depth into `references/` and say exactly when to read it:
+   "For any endpoint backed by a table, read `references/worked-example.md` before step 2."
 2. **Structure:** Purpose (2 lines), Inputs, Steps (numbered and imperative), Done criteria (verifiable),
    Pitfalls.
 3. **Verifiable steps.** "Run `uv run pytest tests/integration -k orders` and confirm it passes", not "make
    sure it works".
-4. **Scripts for deterministic work** (filename timestamps, coverage parsing, template rendering). Reference
-   them with `${CLAUDE_SKILL_DIR}/scripts/...` and write them in Python or Node so they run on Windows, macOS
-   and Linux.
+4. **Scripts for deterministic work** (safety checks, spec validation, coverage parsing). Low-freedom,
+   fragile steps are scripts, not prose. Write them in Python or Node, standard library only, with errors
+   that say how to fix the problem; expose them through a `just` recipe so Copilot and CI run the same
+   command; unit-test them under `backend/tests/unit/`. Shared helpers used by several skills live in the
+   repo's `scripts/` (for example `scripts/story_tools.py`).
 5. **Link, don't copy.** Conventions come from `.claude/rules/` and docs. A skill that restates a rule will
    drift from it.
 6. **No secrets, no environment-specific URLs.** Read them from env or config.
@@ -92,6 +103,7 @@ Use the `skill-creator` plugin's eval loop:
 - [ ] Description states what + when, ≤400 chars
 - [ ] Side effects → `disable-model-invocation: true`
 - [ ] SKILL.md ≤200 lines (≤500 hard); depth lives in supporting files that are linked with "read when…"
-- [ ] Deterministic steps are scripts and run cross-platform
+- [ ] Deterministic steps are scripts, run cross-platform, have a `just` recipe and unit tests
+- [ ] References are one level deep; any over 100 lines has `## Contents`
 - [ ] Trigger and output evals pass; checked in Copilot
 - [ ] Catalog row added

@@ -1,12 +1,12 @@
 ---
-status: draft
+status: accepted
 owner: tech-lead
 last-reviewed: 2026-12-19
 ---
 
 # ADR-0013: A versioned template built from a stack-neutral core and stack packs
 
-- **Status:** Proposed
+- **Status:** Accepted (2026-12-19)
 - **Date:** 2026-12-19
 - **Deciders:** tech-lead
 - **Jira:** none yet (maintenance and direction setting)
@@ -48,6 +48,9 @@ carries expert-level skills and agents, and that can add a stack without changin
    each. A skill is supported on a stack only when its evals pass there.
 6. **Version everything.** The template and each plugin use semantic versioning; a breaking change to the pack
    contract is a major version.
+7. **Scope of the first release (settled on acceptance).** The plugin marketplace lives in its own repository,
+   created in phase 6. Model-graded evals run manually and quarterly, with no API secret in CI until their cost
+   is measured. The first release supports fastapi + react-ts + aws only.
 
 ## Alternatives considered
 

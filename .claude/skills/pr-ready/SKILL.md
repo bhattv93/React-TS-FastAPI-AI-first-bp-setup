@@ -11,12 +11,13 @@ systematic. This skill runs them in the cheapest order and stops at the first re
 
 ## Steps
 
-1. **Branch and key.** The branch must be `type/AIFS-0001/slug`; take the key from it.
+1. **Scope.** Run `just change-scope`. It prints the key from the branch (`type/<KEY>/slug`; maintenance
+   branches may have none), whether the spec exists, the changed files per side, and the reviewers to run.
 2. **Gates.** Delegate `just check` to the `test-triage` subagent. Stop and fix on any failure.
-3. **Traceability.** Delegate to `spec-verifier` for `docs/specs/<KEY>.md`. Every AC must be covered.
-4. **Review.** List the changed paths, committed and not (`git diff --name-only main...HEAD` plus
-   `git status --short`), then run the reviewers for the sides touched **in parallel**, plus `code-reviewer` (see Delegates to). Address every blocking finding after
-   verifying it is real; report suggestions.
+3. **Traceability** (only when the spec exists). Run `just ac-trace <KEY>`, then delegate to `spec-verifier`
+   with its table. Every criterion must be covered, not just tagged.
+4. **Review.** Run the reviewers that step 1 listed **in parallel** (see Delegates to). Address every blocking
+   finding after verifying it is real; report suggestions.
 5. **Docs.** If a convention changed, the matching rule, `CLAUDE.md`, skill or doc is updated.
 6. **AI hygiene.** Confirm no secrets, PII, production data or customer-confidential material is in the
    diff, fixtures, logs or screenshots, and no MCP server, plugin or AI tool was added without approval.

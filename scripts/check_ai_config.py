@@ -10,6 +10,9 @@ suggested:
   ``description`` of at most 1024 characters (with ``when_to_use``, at most 1536 together), only known
   frontmatter fields, ``disable-model-invocation: true`` for anything that deploys or releases, and
   every agent named under ``## Delegates to`` must exist
+* each skill bundle: every mentioned ``references/``, ``scripts/``, ``assets/`` or ``evals/`` file exists,
+  references stay one level deep from ``SKILL.md``, reference files over 100 lines open with a
+  ``## Contents`` heading, paths use forward slashes, and scripts are Python or Node
 * each ``.claude/agents/<name>.md`` at most 100 lines with ``name``, ``description``, ``tools``,
   ``disallowedTools`` (must include Edit and Write: an agent that writes code should be a skill), a pinned
   ``model`` (cost routing: no agent silently inherits the most expensive model), a positive ``maxTurns``
@@ -40,6 +43,16 @@ DESCRIPTION_CHARS = 1024
 LISTING_CHARS = 1536  # description + when_to_use share one cap in the skill listing
 WRITE_TOOLS = frozenset({"Edit", "Write", "MultiEdit", "NotebookEdit"})
 SIDE_EFFECT_WORDS = ("deploy", "release", "publish")
+# Skill bundles (Anthropic skill best practices): references one level deep, a table of contents on long
+# references, forward-slash paths, cross-platform scripts, and no mention of a bundled file that is missing.
+REFERENCE_TOC_LINES = 100
+SCRIPT_SUFFIXES = frozenset({".py", ".js", ".mjs", ".cjs", ".ts"})
+BUNDLED_MENTION = re.compile(r"`((?:references|scripts|assets|evals)/[^`\s]+)`")
+BACKSLASH_PATH = re.compile(
+    r"\b[\w.-]+(?:\\[\w.-]+)+\.(?:py|md|ts|tsx|js|sql|json|toml|ya?ml|sh|ps1|txt)\b"
+)
+MD_LINK = re.compile(r"\]\(([^)#\s]+\.md)(?:#[^)]*)?\)")
+TOC_HEADING = re.compile(r"^#{2,3}\s+(contents|table of contents)\s*$", re.IGNORECASE)
 # Add a field here only after confirming it against the Claude Code docs (docs/03-ai-first/tool-parity.md).
 AGENT_FIELDS = frozenset(
     {
@@ -177,7 +190,9 @@ def _check_rules(root: Path) -> list[str]:
     return problems
 
 
-def _unknown_fields(name: str, meta: dict[str, str], known: frozenset[str]) -> list[str]:
+def _unknown_fields(
+    name: str, meta: dict[str, str], known: frozenset[str]
+) -> list[str]:
     """Flag frontmatter fields Claude Code would silently ignore.
 
     Parameters
@@ -289,6 +304,82 @@ def _check_skills(root: Path) -> list[str]:
     return problems
 
 
+def _check_skill_file(root: Path, skill: Path, path: Path) -> list[str]:
+    """Check one Markdown file of a skill bundle.
+
+    Parameters
+    ----------
+    root : Path
+        Repository root.
+    skill : Path
+        The skill folder.
+    path : Path
+        A Markdown file inside it.
+
+    Returns
+    -------
+    list[str]
+        Violations.
+    """
+    problems: list[str] = []
+    name = path.relative_to(root).as_posix()
+    lines = path.read_text(encoding="utf-8").splitlines()
+    for number, line in enumerate(lines, 1):
+        problems += [
+            f"{name}:{number}: use forward slashes in paths (`{match.group(0)}`)"
+            for match in BACKSLASH_PATH.finditer(line)
+        ]
+        problems += [
+            f"{name}: mentions `{mention}`, which does not exist"
+            for mention in BUNDLED_MENTION.findall(line)
+            if not (skill / mention).exists() and not (root / mention).exists()
+        ]
+    if path.name == "SKILL.md":
+        return problems
+    for target in MD_LINK.findall("\n".join(lines)):
+        if (path.parent / target).resolve().is_relative_to(skill.resolve()):
+            problems.append(
+                f"{name}: links to {target}; keep references one level deep from SKILL.md "
+                "(nested files may be read only partially)"
+            )
+    if len(lines) > REFERENCE_TOC_LINES and not any(
+        TOC_HEADING.match(line) for line in lines[:20]
+    ):
+        problems.append(
+            f"{name}: {len(lines)} lines and no `## Contents` near the top (reference files over "
+            f"{REFERENCE_TOC_LINES} lines need a table of contents)"
+        )
+    return problems
+
+
+def _check_skill_bundles(root: Path) -> list[str]:
+    """Check the files bundled with each skill (references, scripts, assets, evals).
+
+    Parameters
+    ----------
+    root : Path
+        Repository root.
+
+    Returns
+    -------
+    list[str]
+        Violations.
+    """
+    problems: list[str] = []
+    for skill_md in sorted((root / ".claude" / "skills").glob("*/SKILL.md")):
+        skill = skill_md.parent
+        for path in sorted(skill.rglob("*.md")):
+            problems += _check_skill_file(root, skill, path)
+        for path in sorted((skill / "scripts").rglob("*")):
+            if path.is_file() and "__pycache__" not in path.parts:
+                if path.suffix not in SCRIPT_SUFFIXES:
+                    problems.append(
+                        f"{path.relative_to(root).as_posix()}: write skill scripts in Python or "
+                        "Node so they run on Windows, macOS and Linux"
+                    )
+    return problems
+
+
 def _check_agents(root: Path) -> list[str]:
     """Check subagent definitions.
 
@@ -320,7 +411,13 @@ def _check_agents(root: Path) -> list[str]:
             "tools": f" ({one_line})",
             "disallowedTools": f" (state that the agent is read-only; {one_line})",
         }
-        for required in ("description", "tools", "disallowedTools", "model", "maxTurns"):
+        for required in (
+            "description",
+            "tools",
+            "disallowedTools",
+            "model",
+            "maxTurns",
+        ):
             if not meta.get(required):
                 problems.append(
                     f"{name}: missing `{required}`{reasons.get(required, '')}"
@@ -328,7 +425,9 @@ def _check_agents(root: Path) -> list[str]:
         turns = meta.get("maxTurns", "")
         if turns and not re.fullmatch(r"[1-9][0-9]*", turns):
             problems.append(f"{name}: `maxTurns` must be a positive integer")
-        writers = WRITE_TOOLS & {tool.strip() for tool in meta.get("tools", "").split(",")}
+        writers = WRITE_TOOLS & {
+            tool.strip() for tool in meta.get("tools", "").split(",")
+        }
         if writers:
             problems.append(
                 f"{name}: read-only agents must not list {', '.join(sorted(writers))} in `tools` "
@@ -357,6 +456,7 @@ def check(root: Path) -> list[str]:
         _check_budgets(root)
         + _check_rules(root)
         + _check_skills(root)
+        + _check_skill_bundles(root)
         + _check_agents(root)
     )
 

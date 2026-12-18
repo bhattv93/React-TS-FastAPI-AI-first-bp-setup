@@ -15,9 +15,10 @@ Steps:
 
 1. Read `docs/specs/<KEY>.md` (the key is given to you, or take it from the branch name pattern
    `type/AIFS-0001/slug`). List every `AC-n` and `NFR-n`.
-2. Search for each ID in the tests:
+2. Find the tests for each ID. If the caller passed the `just ac-trace <KEY>` table, start from its
+   locations. Otherwise search:
    - backend: `@pytest.mark.ac("<KEY>", "AC-n")` under `backend/tests/`
-   - frontend: `AC-n` in a test title under `frontend/src/`
+   - frontend: `AC-n` in a test title under `frontend/src/`, in a file whose `describe` names the key
 3. For each ID found, read the test and judge whether it actually asserts the behaviour in the criterion
    (not just that the code runs). Would it fail if the behaviour were wrong?
 

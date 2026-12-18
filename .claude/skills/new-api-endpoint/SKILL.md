@@ -10,7 +10,8 @@ paths:
 
 **Canonical example to copy:** `backend/src/app/api/router/health.py` (router),
 `backend/src/app/schemas/health.py` (schemas), and `backend/tests/unit/test_health.py` (tests). Read them
-instead of relying on memory; they are always current.
+instead of relying on memory; they are always current. They have no service, session or domain error, so for
+any endpoint backed by a table read `references/worked-example.md` before step 2.
 
 ## Steps
 

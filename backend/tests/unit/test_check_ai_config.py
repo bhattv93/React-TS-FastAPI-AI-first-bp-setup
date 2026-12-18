@@ -111,6 +111,33 @@ def test_skills_need_matching_name_description_and_safe_invocation(
     assert "description is 1025 chars" in problems
 
 
+def test_skill_bundles_follow_the_progressive_disclosure_rules(
+    lint: ModuleType, tmp_path: Path
+) -> None:
+    _compliant(tmp_path)
+    skill = ".claude/skills/new-thing"
+    _write(
+        tmp_path,
+        f"{skill}/SKILL.md",
+        "---\nname: new-thing\ndescription: Scaffold a thing.\n---\n"
+        "Read `references/guide.md`, run `scripts/check.py`, see `references/gone.md`.\n"
+        "Never write scripts\\check.py.\n",
+    )
+    _write(tmp_path, f"{skill}/scripts/check.py", "print('ok')\n")
+    _write(tmp_path, f"{skill}/scripts/setup.sh", "echo hi\n")
+    _write(tmp_path, f"{skill}/references/guide.md", "See [deeper](deeper.md).\n")
+    _write(tmp_path, f"{skill}/references/deeper.md", "# Deeper\n" + "x\n" * 101)
+    problems = "\n".join(lint.check(tmp_path))
+    assert "SKILL.md: mentions `references/gone.md`, which does not exist" in problems
+    assert "SKILL.md:6: use forward slashes in paths (`scripts\\check.py`)" in problems
+    assert (
+        "references/guide.md: links to deeper.md; keep references one level" in problems
+    )
+    assert "references/deeper.md: 102 lines and no `## Contents`" in problems
+    assert "scripts/setup.sh: write skill scripts in Python or Node" in problems
+    assert "references/guide.md`, which does not exist" not in problems
+
+
 def test_agents_must_pin_a_model_and_least_privilege_tools(
     lint: ModuleType, tmp_path: Path
 ) -> None:
