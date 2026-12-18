@@ -18,6 +18,6 @@ Non-negotiables (also enforced by CI via `just check`):
 - No secrets in the repo. Configuration comes from environment variables. Never put PII, production data
   or customer-confidential material into code, fixtures, logs or prompts.
 
-Every PR references a Jira key such as `AIFS-0001`, and acceptance criteria live in
-`docs/specs/<KEY>.md`. Branches are named `type/AIFS-0001/short-slug`. PR titles look like
-`feat(scope): summary (AIFS-0001)`.
+A PR references a Jira key such as `AIFS-0001` when one exists (a convention, not a gate), and acceptance
+criteria live in `docs/specs/<KEY>.md`. Branches are named `type/AIFS-0001/short-slug` (or `type/short-slug`).
+PR titles look like `feat(scope): summary (AIFS-0001)`.

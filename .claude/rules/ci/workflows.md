@@ -12,3 +12,7 @@ paths:
   repository variable, scoped to an environment, and capped with `--max-turns` and a job timeout.
 - Only the `gate` job is a required status check; new jobs must be added to its `needs` list.
 - Validate changes with `actionlint` before committing.
+- Pin every container image by tag and digest, and pin each image in exactly one place. Postgres and
+  Flyway live only in `docker-compose.yml` (Dependabot bumps it); CI starts them with `docker compose`
+  and the Testcontainers fixture reads the pin through `tests/fixtures/images.py`. Never paste those
+  digests into a workflow. `test_image_pins` fails if a second copy appears.

@@ -11,7 +11,9 @@ last-reviewed: 2026-12-15
 - **Trunk-based.** `main` is always deployable. Branches are short-lived (≤2–3 days).
 - Branch name: `{type}/{KEY}/{slug}`, where:
   - `type` is one of `feature`, `fix`, `refactor`, `chore`, `docs`, `test`, `ci`, `hotfix`
-  - `KEY` is the Jira key: the 4-letter project code `AIFS`, a hyphen and a 4-digit number (`AIFS-0001`)
+  - `KEY` is the Jira key: the 4-letter project code `AIFS`, a hyphen and a 4-digit number (`AIFS-0001`).
+    It is a convention, not a gate: with no Jira project, or for maintenance work, use `type/slug` and
+    leave the key off commits and the PR title
   - `slug` is a concise kebab-case description
   - Example: `feature/AIFS-0042/order-status-filter`. The key sits in the middle, so the SessionStart hook
     and GitHub for Jira can parse it.

@@ -37,7 +37,7 @@ runs on `edited` pull requests, so fixing a wrong PR title re-runs the title che
 | Workflow | Job | Steps |
 |----------|-----|-------|
 | `_backend` | `lint` | `astral-sh/setup-uv` (cache), `uv sync --locked`, `black --check`, `isort --check-only`, `pylint src`, `mypy src` |
-| | `test` | Postgres service container, then `docker run flyway/flyway … migrate`, then `pytest` (coverage XML), then `diff-cover --fail-under=80`, then the coverage summary in the job summary |
+| | `test` | Testcontainers Postgres (image read from `docker-compose.yml`), then `pytest` (coverage XML), then `diff-cover --fail-under=80`, then the coverage summary in the job summary |
 | | `contract` | Export `openapi.json` from the app and fail if it differs from the committed `frontend/src/api/openapi.json` |
 | | `image` | `docker build` (no push on PRs); Trivy scan for HIGH/CRITICAL |
 | `_frontend` | `lint` | `pnpm install --frozen-lockfile`, `prettier --check`, `eslint`, `tsc --noEmit` |
@@ -48,7 +48,7 @@ runs on `edited` pull requests, so fixing a wrong PR title re-runs the title che
 | | `wiz` | Optional Wiz CLI scan (skipped until `WIZ_ENABLED=true`); see [vulnerability-management.md](../07-engineering-process/vulnerability-management.md#wiz) |
 | `_repo` | `docs` | `markdownlint-cli2`, AI-config size and name lint ([md-governance](../03-ai-first/md-governance.md#change-control)) |
 | | `security` | `gitleaks`, `pip-audit`, `pnpm audit --prod` |
-| | `meta` | `actionlint`; PR title regex: conventional commit + `(AIFS-0001)` (Dependabot PRs are exempt: their titles cannot carry a Jira key) |
+| | `meta` | `actionlint`; PR title regex: conventional commit, with an optional `(AIFS-0001)` suffix (Dependabot PRs are exempt) |
 
 Standards for all workflows:
 

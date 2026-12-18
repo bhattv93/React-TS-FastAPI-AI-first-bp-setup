@@ -30,7 +30,7 @@ ECR: scan on push, immutable tags, and a lifecycle policy that keeps the last N 
 | Mode | Command | Notes |
 |------|---------|-------|
 | Hot reload | `just dev-backend` → `uv run uvicorn --factory app.main:create_app --reload` | Postgres from `docker compose up db flyway` |
-| Full stack in containers | `docker compose up` | Services `api`, `db` (postgres:16), `flyway` (runs migrate, then exits) |
+| Full stack in containers | `docker compose up` | Services `api`, `db` (postgres:16-alpine), `flyway` (runs migrate, then exits) |
 
 ## Option A: ECS Fargate (default for steady traffic)
 
