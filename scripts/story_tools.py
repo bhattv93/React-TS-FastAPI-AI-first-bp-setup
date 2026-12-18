@@ -423,6 +423,12 @@ def _run_trace(root: Path, key: str) -> int:
     int
         ``0`` when every criterion has a tagged test, ``1`` otherwise.
     """
+    if not (root / "docs" / "specs" / f"{key}.md").exists():
+        print(
+            f"docs/specs/{key}.md does not exist; run /jira-story-to-spec first",
+            file=sys.stderr,
+        )
+        return 1
     rows = trace(root, key)
     print("| ID | Criterion | Tagged tests |\n|----|-----------|--------------|")
     for row in rows:

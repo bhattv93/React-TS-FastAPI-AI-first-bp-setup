@@ -197,6 +197,26 @@ def test_edits_to_migrations_present_on_the_base_are_reported(
     ]
 
 
+def test_migrations_added_to_the_base_after_branching_are_not_edits(
+    checker: ModuleType, tmp_path: Path
+) -> None:
+    migrations = tmp_path / "backend" / "db" / "migrations"
+    migrations.mkdir(parents=True)
+    (migrations / "V1__applied.sql").write_text("SELECT 1;\n", encoding="utf-8")
+    ident = ["-c", "user.email=t@t", "-c", "user.name=t"]
+    _git(tmp_path, "init", "-q", "-b", "main")
+    _git(tmp_path, *ident, "add", ".")
+    _git(tmp_path, *ident, "commit", "-qm", "base")
+    _git(tmp_path, "checkout", "-q", "-b", "feature")
+    _git(tmp_path, "checkout", "-q", "main")
+    (migrations / "V2__landed_on_main.sql").write_text("SELECT 2;\n", encoding="utf-8")
+    _git(tmp_path, *ident, "add", ".")
+    _git(tmp_path, *ident, "commit", "-qm", "main moves on")
+    _git(tmp_path, "checkout", "-q", "feature")
+
+    assert checker.applied_edits(tmp_path, "main") == []
+
+
 def test_main_reports_problems_and_exit_code(
     checker: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

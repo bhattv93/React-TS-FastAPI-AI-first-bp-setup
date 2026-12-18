@@ -149,6 +149,14 @@ def test_trace_command_prints_a_table_and_fails_on_gaps(
     assert "| AC-1 |" in out and "| NFR-1 |" in out and "missing" in out
 
 
+def test_trace_command_reports_a_missing_spec(
+    tools: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
+) -> None:
+    argv = ["story_tools.py", "--root", str(tmp_path), "trace", "ABCD-0099"]
+    assert tools.main(argv) == 1
+    assert "docs/specs/ABCD-0099.md does not exist" in capsys.readouterr().err
+
+
 def test_check_command_reads_the_spec_file(
     tools: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

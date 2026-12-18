@@ -293,7 +293,7 @@ def _git(root: Path, *args: str) -> list[str]:
 
 
 def applied_edits(root: Path, base: str) -> list[str]:
-    """Report migrations that exist on ``base`` and differ from it in the working tree.
+    """Report migrations that exist on ``base`` and were changed since this branch left it.
 
     Parameters
     ----------
@@ -307,8 +307,11 @@ def applied_edits(root: Path, base: str) -> list[str]:
     list[str]
         One message per edited or deleted applied migration.
     """
+    # Diff against the merge base, not the tip of `base`: a migration that landed on `base` after
+    # this branch was cut is absent from the working tree but is not an edit made here.
+    fork_point = _git(root, "merge-base", base, "HEAD")[0]
     applied = set(_git(root, "ls-tree", "-r", "--name-only", base, "--", MIGRATIONS))
-    changed = set(_git(root, "diff", "--name-only", base, "--", MIGRATIONS))
+    changed = set(_git(root, "diff", "--name-only", fork_point, "--", MIGRATIONS))
     return [
         f"{path}: applied migrations are immutable; revert this edit and add a new migration instead"
         for path in sorted(applied & changed)
