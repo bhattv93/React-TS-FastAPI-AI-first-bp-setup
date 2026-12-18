@@ -57,6 +57,8 @@ jobs:
             echo "$changed"
             exit 1
           fi
+      - name: Flyway migrations follow the safety rules
+        run: python3 .claude/skills/new-db-migration/scripts/check_migration.py
       - name: actionlint
         run: docker run --rm -v "${{ github.workspace }}:/repo" -w /repo rhysd/actionlint:1.7.12@sha256:b1934ee5f1c509618f2508e6eb47ee0d3520686341fec936f3b79331f9315667 -color
       # Dependabot titles ("chore(deps): Bump x from 1 to 2") cannot carry a Jira key, so its pull

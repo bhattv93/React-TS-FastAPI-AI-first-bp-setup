@@ -23,15 +23,15 @@ Project skills live in `.claude/skills/<name>/SKILL.md`. Claude Code and Copilot
 
 | Skill | Mode | What it does | Key supporting files | Claude-only fields |
 |-------|------|--------------|----------------------|--------------------|
-| `jira-story-to-spec` | User | Pulls a Jira issue (Atlassian MCP) and writes `docs/specs/<KEY>.md` from the template. Flags missing or ambiguous ACs as open questions; it never invents them | `templates/spec.md` (link), `checklist-dor.md` | — |
-| `implement-from-spec` | User | Implements an **approved** spec with TDD: plan, then a failing test per AC, then code, then `just check`, then a summary mapping AC to tests | `workflow.md`, `tdd-loop.md` | — |
-| `new-api-endpoint` | Auto | Scaffolds the router, schemas, service and tests for one endpoint, following the layering and error envelope | `templates/router.py.tmpl`, `service.py.tmpl`, `test_route.py.tmpl`, `reference.md` | `paths: backend/**` |
-| `new-db-migration` | Auto | Writes a Flyway `V<ts>__*.sql`, updates the ORM model, runs the drift test, and applies the migration safety checklist | `scripts/new_migration.py` (timestamped filename), `safety-checklist.md` | — |
-| `new-react-page` | Auto | Scaffolds a page, route entry, data hook, service call, MSW handler and RTL test | `templates/*.tsx.tmpl`, `reference.md` | `paths: frontend/**` |
+| `jira-story-to-spec` | User | Pulls a Jira issue (Atlassian MCP) and writes `docs/specs/<KEY>.md` from the template. Flags missing or ambiguous ACs as open questions; it never invents them | Spec template (link); `just spec-check` (`scripts/story_tools.py`) | — |
+| `implement-from-spec` | User | Implements an **approved** spec with TDD: plan, then a failing test per AC, then code, then `just check`, then a summary mapping AC to tests | `just spec-check --approved`, `just ac-trace` (`scripts/story_tools.py`) | — |
+| `new-api-endpoint` | Auto | Scaffolds the router, schemas, service and tests for one endpoint, following the layering and error envelope | `references/worked-example.md`; canonical code in the repo instead of templates | `paths: backend/**` |
+| `new-db-migration` | Auto | Writes a Flyway `V<ts>__*.sql`, updates the ORM model, runs the drift test, and applies the migration safety checks | `scripts/check_migration.py` (`just check-migrations`), `references/expand-contract.md`; filenames come from `just db-new` | `paths: backend/**` |
+| `new-react-page` | Auto | Scaffolds a page, route entry, data hook, service call, MSW handler and RTL test | Canonical code in the repo instead of templates | `paths: frontend/**` |
 | `new-react-component` | Auto | Scaffolds a component folder (`.tsx`, `.test.tsx`, `index.ts`) with accessible defaults | `templates/` | `paths: frontend/**` |
 | `generate-tests` | Auto | Finds uncovered lines from the coverage report and writes meaningful tests, not assertion-free padding | `scripts/coverage_gaps.py`, `good-tests.md` | — |
 | `quality-gate` | Auto | Runs `just check` (or one side), parses failures, fixes them, and repeats until the run is green or a limit is hit | `scripts/run_gates.py` | `allowed-tools: Bash(just *)` |
-| `pr-ready` | User | Final checklist: gates, AC→test map, docs/rules updated. Writes a conventional PR title with the key (`feat(scope): … (AIFS-0001)`) and a body from the template | `pr-body.md.tmpl` | — |
+| `pr-ready` | User | Final checklist: gates, AC→test map, docs/rules updated. Writes a conventional PR title with the key (`feat(scope): … (AIFS-0001)`) and a body from the template | `just change-scope`, `just ac-trace`; `.github/pull_request_template.md` (link) | — |
 | `bugfix-from-jira` | User | Bug issue → reproduce with a failing test → fix → regression note on the Jira issue | `workflow.md` | — |
 | `adr-new` | User | Creates the next-numbered ADR from `docs/adr/0000-template.md` | — | — |
 | `deploy-backend` | User | Triggers the GHA deploy workflow (`gh workflow run`) for an env and watches it. Never runs IaC apply locally | `envs.md` | `allowed-tools: Bash(gh workflow *)` |
@@ -57,16 +57,16 @@ The repo's `.claude/settings.json` enables `superpowers`, `code-review`, `skill-
 ## Example layout
 
 ```text
-.claude/skills/new-api-endpoint/
-├── SKILL.md            # ≤200 lines: when to use, inputs, steps, done-criteria, links below
-├── reference.md        # layering rules, error envelope, naming (loaded when needed)
-├── examples.md         # one complete worked endpoint
-└── templates/
-    ├── router.py.tmpl
-    ├── schema.py.tmpl
-    ├── service.py.tmpl
-    └── test_route.py.tmpl
+.claude/skills/new-db-migration/
+├── SKILL.md                    # ≤200 lines: steps, done-criteria, "read when…" links below
+├── references/
+│   └── expand-contract.md      # worked cases, read before changing an existing table
+└── scripts/
+    └── check_migration.py      # safety checks, run through `just check-migrations`
 ```
+
+The anatomy and the lint that enforces it are in the
+[skill-authoring guide](skill-authoring-guide.md#2-anatomy).
 
 ## Adding a skill
 

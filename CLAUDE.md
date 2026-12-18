@@ -29,7 +29,8 @@ Claude Code is the primary AI tool; GitHub Copilot in VS Code reads these same f
 - `just check` runs every gate CI runs. Run it before saying work is done.
 - `just lint-backend`, `just lint-frontend`, `just test-backend`, `just test-frontend` run one gate.
 - `just api-gen` re-exports the OpenAPI schema and regenerates the TypeScript client.
-- `just db-new <name>` creates a new Flyway migration file.
+- `just db-new <name>` creates a new Flyway migration file; `just check-migrations` checks its safety rules.
+- `just spec-check [KEY]`, `just ac-trace [KEY]` and `just change-scope` back the story skills.
 
 Use `uv run ...` for Python and `pnpm ...` for Node. Never call bare `pip` or `npm`.
 

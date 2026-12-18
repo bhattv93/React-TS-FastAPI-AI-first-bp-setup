@@ -155,8 +155,10 @@ verify early and fall back to WSL or Linux CI.
    every manual fix into a template issue.
 8. **Extend.** Add a Django pack (and later a React JS pack) as the test that the core truly stays neutral.
 
-## Open questions
+## Resolved questions
 
-- Plugin marketplace hosting: a dedicated repository, or a folder in this one?
-- Whether eval runs in CI are worth an API secret and their cost, or stay manual plus quarterly.
-- Minimum supported combinations for the first release (proposal: fastapi + react-ts + aws only).
+Settled when ADR-0013 was accepted (2026-12-19):
+
+- **Plugin marketplace:** a dedicated repository, created in phase 6.
+- **Eval runs:** manual (`just eval-skills`) and quarterly; no API secret in CI until the cost is measured.
+- **First release:** fastapi + react-ts + aws only.

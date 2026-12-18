@@ -19,7 +19,8 @@ paths:
    TanStack or services (ESLint enforces it).
 3. **MSW handler** in `src/tests/handlers.ts` for each new endpoint.
 4. **Test first** `src/pages/<Name>Page.test.tsx`: loading, success and error states; query by role or
-   label; one test per acceptance criterion, titled `AC-n: ...`.
+   label; one test per acceptance criterion, titled `AC-n: ...` inside a `describe('<KEY> ...')` block, so
+   `just ac-trace <KEY>` can tell this story's `AC-1` from another's.
 5. **Page** `src/pages/<Name>Page.tsx` using Tailwind utility classes and the shared components. Add the
    route to `src/routes.tsx`.
 6. **Verify:** `just lint-frontend` and `just test-frontend`.
