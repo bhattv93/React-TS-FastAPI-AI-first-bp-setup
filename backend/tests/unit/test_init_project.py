@@ -242,6 +242,10 @@ def test_after_init_the_doctor_finds_no_placeholders(
     assert doctor.check_placeholders(tmp_path, files) == []
 
 
+@pytest.mark.skipif(
+    (ROOT / ".init-done").exists(),
+    reason="template-only check: an initialised project no longer has the placeholders",
+)
 def test_the_real_repository_ends_with_no_placeholders_the_doctor_would_flag(
     init: ModuleType, doctor: ModuleType, config: object
 ) -> None:
