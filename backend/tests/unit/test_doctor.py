@@ -76,7 +76,7 @@ def test_placeholders_in_codeowners_and_identity_files_are_reported(
     assert "@org/" in text and ".github/CODEOWNERS" in text
     assert "AIFS" in text and "CONTRIBUTING.md" in text
     assert "clean.md" not in text
-    assert "adoption-playbook" in text
+    assert "just init" in text and "adoption-playbook" in text
 
 
 def test_a_long_list_of_files_is_abbreviated(

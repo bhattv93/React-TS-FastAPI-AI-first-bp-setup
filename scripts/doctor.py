@@ -39,8 +39,10 @@ GIT_HOOKS = ("pre-commit", "commit-msg")
 PLACEHOLDERS = {
     "@org/": "placeholder `@org/...` teams (replace them with your GitHub teams, or CODEOWNERS protects nothing)",
     "AIFS": "the example key `AIFS` (replace it with your Jira project key)",
+    "your-company.atlassian.net": "the example Jira URL (replace it with your Jira site)",
+    "The AI-First Boilerplate Authors": "the template's copyright holder (replace it, or change the licence)",
 }
-PLACEHOLDER_GUIDE = "see docs/11-adoption-playbook.md"
+PLACEHOLDER_GUIDE = "run `just init` (see docs/11-adoption-playbook.md)"
 HOOK_TIMEOUT_SECONDS = 30
 MAX_FILES_SHOWN = 5
 
@@ -105,7 +107,9 @@ def _is_example_location(path: str) -> bool:
     """
     parts = path.split("/")
     return (
-        parts[0] in {"docs", "tests"} or "tests" in parts or path == "scripts/doctor.py"
+        parts[0] in {"docs", "tests"}
+        or "tests" in parts
+        or path in {"scripts/doctor.py", "scripts/init_project.py"}
     )
 
 
