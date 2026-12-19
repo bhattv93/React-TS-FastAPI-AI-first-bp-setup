@@ -48,6 +48,7 @@ runs on `edited` pull requests, so fixing a wrong PR title re-runs the title che
 | | `wiz` | Optional Wiz CLI scan (skipped until `WIZ_ENABLED=true`); see [vulnerability-management.md](../07-engineering-process/vulnerability-management.md#wiz) |
 | `_repo` | `docs` | `markdownlint-cli2`, AI-config size and name lint ([md-governance](../03-ai-first/md-governance.md#change-control)) |
 | | `security` | `gitleaks`, `pip-audit`, `pnpm audit --prod` |
+| `codeql.yml` | `analyze` (Python, JavaScript/TypeScript) | CodeQL `security-extended` queries on PRs, pushes to `main` and weekly (Mondays 07:00 UTC); results go to the Security tab. Not part of `gate`: a maintainer decides in the branch ruleset whether code-scanning alerts block merges. Skipped for Dependabot and fork PRs, whose token cannot upload results |
 | | `meta` | `actionlint`; PR title regex: conventional commit, with an optional `(AIFS-0001)` suffix (Dependabot PRs are exempt) |
 
 Standards for all workflows:
