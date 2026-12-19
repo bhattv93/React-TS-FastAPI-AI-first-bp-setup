@@ -25,6 +25,10 @@ setup-frontend:
 hooks:
     uv run --project backend pre-commit install --install-hooks --hook-type pre-commit --hook-type commit-msg
 
+# Check this machine and checkout: tools, hooks, Docker, ports, leftover placeholders. Add `--strict` in an adopting project.
+doctor *args:
+    uv run --no-project python scripts/doctor.py {{args}}
+
 # ---------------------------------------------------------------- run
 
 # Start the database and apply migrations (Docker required).

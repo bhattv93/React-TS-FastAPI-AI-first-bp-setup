@@ -114,7 +114,7 @@ are **placeholders by design**; the shape `KEY-0000` is what matters.
 | D2 | Wiz job downloads an unpinned `latest` binary and gives it credentials | Supply-chain risk if ever enabled | Pin a version and verify a checksum, or use the Wiz GitHub connector |
 | D3 | Log redaction matches fragments such as `token` | May hide harmless fields such as `tokens_used` | Allow-list known-safe keys if cost fields are logged |
 | D4 | Bash deny/ask rules and the guard hook are not a security boundary (documented) | Determined bypass via other command forms | Rely on CI and the branch ruleset as the real backstops |
-| D5 | Hooks fail open (a missing `uv` or `git` lets an edit through) | Silent loss of protection | Add a `just doctor` check that the hooks run |
+| D5 | Hooks fail open (a missing `uv` or `git` lets an edit through) | Silent loss of protection | `just doctor` runs every hook on an empty event and fails when one cannot start (done, WP-A4) |
 | D6 | `gitleaks`/`actionlint` images are pinned inside workflow scripts | Dependabot cannot bump them | Review them monthly; the pin test guards consistency only |
 | D7 | `CODEOWNERS` uses placeholder `@org/...` teams | The review requirement protects nothing until replaced | `just init` and a doctor check |
 | D8 | `just fmt` also reformats the frontend | Surprise diffs | Split recipes or document |
@@ -147,7 +147,7 @@ IDs are work packages (`WP-`); give each a Jira-shaped key when you branch.
 | WP-A1 | `scripts/init_project.py` and `just init` | M | Replaces the Jira key, product and package names, org teams, Jira URL and copyright everywhere listed in the adoption playbook; idempotent; refuses to run twice unless forced; unit-tested on a temp copy; `just check` green afterwards |
 | WP-A2 | Repo settings as code: `.github/rulesets/main.json` and `scripts/bootstrap_repo.py` (uses `gh api`) | M | Applies a ruleset requiring PR, `gate`, CODEOWNERS review, no force-push; enables Dependabot alerts and security updates, secret scanning and push protection; creates the `claude-automation` environment with required reviewers; dry-run mode; asks before changing a live repo (Q7) |
 | WP-A3 | `.github/workflows/codeql.yml` (Python, JavaScript/TypeScript) and `SECURITY.md` | S | CodeQL runs on PRs and weekly; results reach the Security tab; reporting path documented |
-| WP-A4 | `just doctor` | S | Reports leftover `@org/` and `AIFS` placeholders, missing tools, hooks that do not run, Docker state, port clashes; fails with actionable messages |
+| WP-A4 | `just doctor` | S | **Done:** `scripts/doctor.py` (stdlib only, unit-tested) reports as before; warnings fail only under `--strict`, so the template keeps its placeholders. Original criteria: Reports leftover `@org/` and `AIFS` placeholders, missing tools, hooks that do not run, Docker state, port clashes; fails with actionable messages |
 | WP-A5 | Docs acceptance pass | M | Every doc reviewed against reality, `status` moved to `accepted` or fixed; the traceability matrix (R1 to R39) re-checked |
 | WP-A6 | Link and doc-rot check | S | **Done (AIFS-0043):** `scripts/check_links.py` checks internal links and anchors in `just check`, pre-commit and CI; broken links fail the PR. External-URL checking is deliberately not in the gate (a third-party outage must not fail a PR); if wanted, add it as a weekly scheduled job with a pinned, verified tool |
 | WP-A7 | Complete macOS setup guide; run both guides end to end | M | `docs/10-setup/macos.md` is a real guide; a clean-machine run is recorded |
