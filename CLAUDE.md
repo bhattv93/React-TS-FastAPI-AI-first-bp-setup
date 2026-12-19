@@ -24,6 +24,7 @@ Claude Code is the primary AI tool; GitHub Copilot in VS Code reads these same f
 ## Commands (run from the repository root)
 
 - `just setup` installs everything and the git hooks (once).
+- `just init` replaces the template placeholders with your names (dry run unless `--yes`).
 - `just doctor` checks tools, Claude and git hooks, Docker, ports and leftover placeholders (`--strict` fails on warnings).
 - `just db-up` starts Postgres and applies migrations (Docker).
 - `just dev-backend` / `just dev-frontend` run the servers with reload.

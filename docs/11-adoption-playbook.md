@@ -12,7 +12,15 @@ How another team turns this repository into its own project and rolls out AI-fir
 
 1. Use **Use this template** on GitHub (enable *Template repository* in the source repo's settings), or copy the
    repository without its history.
-2. Search and replace the placeholders:
+2. Replace the placeholders with `just init` (below). It lists the changes and writes nothing until you add
+   `--yes`; it then leaves `.init-done` and refuses to run again unless you pass `--force`:
+
+   ```sh
+   just init --key ACME --product acme --org acme-inc --jira-url https://acme.atlassian.net --holder "Acme Inc." --yes
+   ```
+
+   `--jira-url` and `--holder` are optional. `docs/`, the tests and `README.md` keep their examples; rewrite the
+   README yourself. `just doctor --strict` then fails on anything left over. The table lists what is replaced:
 
 | Placeholder | Where | Replace with |
 |-------------|-------|--------------|
