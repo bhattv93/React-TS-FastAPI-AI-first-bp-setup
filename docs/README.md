@@ -14,6 +14,7 @@ The raw input they were derived from is [project-context.md](project-context.md)
 
 | # | Doc | Read it when |
 |---|-----|--------------|
+| — | [adopters/](adopters/README.md) | Before adopting: tech stack, repository layout and every command (with [INSTRUCTIONS.md](../INSTRUCTIONS.md) for the steps) |
 | 0 | [00-start-here.md](00-start-here.md) | First: purpose, principles, the learning path (labs) and the speed-and-quality scorecard |
 | 1 | [01-vision-and-scope.md](01-vision-and-scope.md) | You are new to the project |
 | 2 | [02-architecture/](02-architecture/overview.md) | Before writing any backend/frontend code |
