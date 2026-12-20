@@ -23,7 +23,7 @@ already in place). Speed and quality are measured together; one never buys the o
 
 | If you want to... | Go to |
 |-------------------|-------|
-| **Adopt it** for your team, step by step | [INSTRUCTIONS.md](INSTRUCTIONS.md) |
+| **Adopt it**: click **Use this template** above, then follow | [INSTRUCTIONS.md](INSTRUCTIONS.md) |
 | See the stack, package managers and tools | [docs/adopters/tech-stack.md](docs/adopters/tech-stack.md) |
 | Find where things live | [docs/adopters/repository-layout.md](docs/adopters/repository-layout.md) |
 | Look up a command | [docs/adopters/commands.md](docs/adopters/commands.md) |

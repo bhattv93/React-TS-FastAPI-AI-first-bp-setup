@@ -10,8 +10,8 @@ How another team turns this repository into its own project and rolls out AI-fir
 
 ## 1. Create your copy
 
-1. Use **Use this template** on GitHub (enable *Template repository* in the source repo's settings), or copy the
-   repository without its history.
+1. On GitHub choose **Use this template** > **Create a new repository**. This copies the files without the
+   template's history, branches or issues. Without the button, copy the files yourself. Then clone your copy.
 2. Replace the placeholders with `just init` (below). It lists the changes and writes nothing until you add
    `--yes`; it then leaves `.init-done` and refuses to run again unless you pass `--force`:
 
@@ -32,6 +32,21 @@ How another team turns this repository into its own project and rolls out AI-fir
 | Ports 5433, 8000, 5173 | `docker-compose.yml`, `backend/.env.example` | Only if they clash |
 
 Then run `just setup` and `just check`. Everything should be green before you change anything else.
+
+The same steps with a check after each one are in [INSTRUCTIONS.md](../INSTRUCTIONS.md); this playbook covers
+the decisions and the rollout around them.
+
+### For the maintainers of the template
+
+The *Template repository* setting is what makes the **Use this template** button appear. It is a repository
+setting, not a file, so a maintainer turns it on once:
+
+```sh
+gh repo edit --template
+```
+
+or in **Settings > General > Template repository**. Keep the template's own `main` free of `.init-done`: that
+marker belongs to the adopter's copy, and `just init` refuses to run where it exists.
 
 ## 2. Make the open decisions
 

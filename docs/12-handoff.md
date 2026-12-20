@@ -153,7 +153,7 @@ IDs are work packages (`WP-`); give each a Jira-shaped key when you branch.
 | WP-A6 | Link and doc-rot check | S | **Done (AIFS-0043):** `scripts/check_links.py` checks internal links and anchors in `just check`, pre-commit and CI; broken links fail the PR. External-URL checking is deliberately not in the gate (a third-party outage must not fail a PR); if wanted, add it as a weekly scheduled job with a pinned, verified tool |
 | WP-A7 | Complete macOS setup guide; run both guides end to end | M | `docs/10-setup/macos.md` is a real guide; a clean-machine run is recorded |
 | WP-A8 | Verify or fix the dev container | S | `.devcontainer` builds, `just setup` and `just check` pass inside it |
-| WP-A9 | Mark the repo as a GitHub template; update the adoption playbook | S | "Use this template" works and the playbook matches `just init` |
+| WP-A9 | Mark the repo as a GitHub template; update the adoption playbook | S | **Done in code:** playbook and `INSTRUCTIONS.md` match `just init` (a test dry-runs every documented command). **Open:** a maintainer runs `gh repo edit --template` to switch the setting on. Original criteria: "Use this template" works and the playbook matches `just init` |
 
 ### Track B: finish and prove the `.claude` agentic layer
 
