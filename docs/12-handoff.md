@@ -116,7 +116,7 @@ are **placeholders by design**; the shape `KEY-0000` is what matters.
 | D4 | Bash deny/ask rules and the guard hook are not a security boundary (documented) | Determined bypass via other command forms | Rely on CI and the branch ruleset as the real backstops |
 | D5 | Hooks fail open (a missing `uv` or `git` lets an edit through) | Silent loss of protection | `just doctor` runs every hook on an empty event and fails when one cannot start (done, WP-A4) |
 | D6 | `gitleaks`/`actionlint` images are pinned inside workflow scripts | Dependabot cannot bump them | Review them monthly; the pin test guards consistency only |
-| D7 | `CODEOWNERS` uses placeholder `@org/...` teams | The review requirement protects nothing until replaced | `just init` and a doctor check |
+| D7 | `CODEOWNERS` uses placeholder `@org/...` teams | The review requirement protects nothing until replaced | `just init` and a doctor check (both done) |
 | D8 | `just fmt` also reformats the frontend | Surprise diffs | Split recipes or document |
 | D9 | The `edited` PR trigger cancels an in-flight CI run when only the PR body changes | Wasted runs | Acceptable; revisit if noisy |
 
@@ -144,7 +144,7 @@ IDs are work packages (`WP-`); give each a Jira-shaped key when you branch.
 
 | ID | Work package | Size | Acceptance criteria |
 |----|--------------|------|---------------------|
-| WP-A1 | `scripts/init_project.py` and `just init` | M | Replaces the Jira key, product and package names, org teams, Jira URL and copyright everywhere listed in the adoption playbook; idempotent; refuses to run twice unless forced; unit-tested on a temp copy; `just check` green afterwards |
+| WP-A1 | `scripts/init_project.py` and `just init` | M | **Done:** dry run unless `--yes`, `.init-done` marker, `--force`, validated inputs; `just doctor --strict` is clean afterwards. Original criteria: Replaces the Jira key, product and package names, org teams, Jira URL and copyright everywhere listed in the adoption playbook; idempotent; refuses to run twice unless forced; unit-tested on a temp copy; `just check` green afterwards |
 | WP-A2 | Repo settings as code: `.github/rulesets/main.json` and `scripts/bootstrap_repo.py` (uses `gh api`) | M | Applies a ruleset requiring PR, `gate`, CODEOWNERS review, no force-push; enables Dependabot alerts and security updates, secret scanning and push protection; creates the `claude-automation` environment with required reviewers; dry-run mode; asks before changing a live repo (Q7) |
 | WP-A3 | `.github/workflows/codeql.yml` (Python, JavaScript/TypeScript) and `SECURITY.md` | S | **Done:** both added, with `test_workflow_policy.py` enforcing SHA-pinned actions repo-wide. Enabling private vulnerability reporting stays a live-repo setting (Q7, WP-A2). Original criteria: CodeQL runs on PRs and weekly; results reach the Security tab; reporting path documented |
 | WP-A4 | `just doctor` | S | **Done:** `scripts/doctor.py` (stdlib only, unit-tested) reports as before; warnings fail only under `--strict`, so the template keeps its placeholders. Original criteria: Reports leftover `@org/` and `AIFS` placeholders, missing tools, hooks that do not run, Docker state, port clashes; fails with actionable messages |

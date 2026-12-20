@@ -25,6 +25,11 @@ setup-frontend:
 hooks:
     uv run --project backend pre-commit install --install-hooks --hook-type pre-commit --hook-type commit-msg
 
+# Replace the template's placeholders with your names. Lists the changes; add `--yes` to apply, e.g.
+# `just init --key ACME --product acme --org acme-inc --jira-url https://acme.atlassian.net --yes`.
+init *args:
+    uv run --no-project python scripts/init_project.py {{args}}
+
 # Check this machine and checkout: tools, hooks, Docker, ports, leftover placeholders. Add `--strict` in an adopting project.
 doctor *args:
     uv run --no-project python scripts/doctor.py {{args}}
