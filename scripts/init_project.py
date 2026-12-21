@@ -284,13 +284,17 @@ def main(argv: list[str]) -> int:
         "--org", required=True, help="GitHub organisation, like acme-inc"
     )
     parser.add_argument("--jira-url", help="Jira site, like https://acme.atlassian.net")
-    parser.add_argument("--holder", help="copyright holder for LICENSE")
+    # `just` joins its arguments into one unquoted string, so "Acme Inc." arrives as two words.
+    parser.add_argument(
+        "--holder", nargs="+", metavar="WORD", help="copyright holder for LICENSE"
+    )
     parser.add_argument("--yes", action="store_true", help="write the changes")
     parser.add_argument(
         "--force", action="store_true", help="run again after a finished init"
     )
     args = parser.parse_args(argv[1:])
-    config = Config(args.key, args.product, args.org, args.jira_url, args.holder)
+    holder = " ".join(args.holder) if args.holder else None
+    config = Config(args.key, args.product, args.org, args.jira_url, holder)
     problems = validate(config)
     if problems:
         for problem in problems:

@@ -211,6 +211,24 @@ def test_with_yes_it_applies_and_records_the_run(
     assert "ACME" in marker and "acme-inc" in marker
 
 
+def test_a_multi_word_holder_survives_just_dropping_the_quotes(
+    init: ModuleType, tmp_path: Path
+) -> None:
+    """``just`` joins its arguments into one string, so ``"Acme Inc."`` arrives as two words."""
+    _git_repo(tmp_path)
+    argv = ["init_project.py", "--root", str(tmp_path), *ARGS[:-2]]
+    assert init.main([*argv, "--holder", "Acme", "Inc.", "--yes"]) == 0
+    assert _text(tmp_path, "LICENSE") == "Copyright (c) 2026 Acme Inc.\n"
+
+
+def test_a_holder_followed_by_another_option_stops_at_the_option(
+    init: ModuleType, tmp_path: Path
+) -> None:
+    _git_repo(tmp_path)
+    argv = ["init_project.py", "--root", str(tmp_path), *ARGS[:-2]]
+    assert init.main([*argv, "--holder", "Acme", "Inc.", "--yes", "--force"]) == 0
+
+
 def test_it_refuses_to_run_twice_unless_forced(
     init: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:

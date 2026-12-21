@@ -22,7 +22,8 @@ A test fails if a recipe is added to the `justfile` and missing here.
 
 `just init` options: `--key` (Jira project key, upper case), `--product` (lower-case kebab name), `--org`
 (GitHub organisation), `--jira-url`, `--holder` (licence holder), `--yes` (apply), `--force` (run again after
-`.init-done` exists), `--root` (another checkout). It uses only the Python standard library.
+`.init-done` exists), `--root` (another checkout). Quotes around a multi-word `--holder` are optional: `just`
+passes its arguments on unquoted, so the script joins the words itself. It uses only the Python standard library.
 
 ## Run
 
