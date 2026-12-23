@@ -30,6 +30,12 @@ open the folder in the [dev container](.devcontainer/devcontainer.json), which i
 
 **Check:** `just --version`, `uv --version`, `pnpm --version`, `node --version` all print a version.
 
+**Dev container on Windows:** open the repository with **Dev Containers: Clone Repository in Container Volume**,
+not with a folder on `C:`. A Windows folder is mounted into the container through a slow file bridge; there
+`just check` ran, but the frontend tests timed out starting their workers. On the container's own disk they
+pass in seconds. The container installs everything and runs `just setup` itself, which takes about ten minutes
+the first time.
+
 ## 2. Create your copy
 
 1. On GitHub choose **Use this template** (or copy the files without history), then clone your new repository.

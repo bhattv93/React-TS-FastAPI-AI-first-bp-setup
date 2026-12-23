@@ -294,6 +294,57 @@ def check_git_hooks(hooks_dir: Path) -> list[Finding]:
     ]
 
 
+def check_git_repo(root: Path, which: Which, run: Runner) -> list[Finding]:
+    """Check that git can read this checkout.
+
+    Without this, a repository git refuses (a bind mount owned by another user, for
+    example) made the hook and placeholder checks vanish and the doctor report health.
+
+    Parameters
+    ----------
+    root : Path
+        Repository root.
+    which : Callable[[str], str or None]
+        Looks a program up on ``PATH``.
+    run : Callable[..., subprocess.CompletedProcess[str]]
+        Runs a command (``subprocess.run``).
+
+    Returns
+    -------
+    list[Finding]
+        An error when git cannot read the repository, a warning when the folder has
+        no ``.git``. A missing git is reported by :func:`check_tools`.
+    """
+    if which("git") is None:
+        return []
+    if not (root / ".git").exists():
+        return [
+            Finding(
+                "warn",
+                "not a git repository; the git hook and placeholder checks are skipped",
+            )
+        ]
+    result = run(
+        ["git", "rev-parse", "--git-dir"],
+        cwd=root,
+        capture_output=True,
+        text=True,
+        check=False,
+    )
+    if result.returncode == 0:
+        return []
+    reason = (result.stderr.strip().splitlines() or ["git failed"])[0]
+    if "dubious ownership" in reason:
+        return [
+            Finding(
+                "error",
+                f"git refuses this checkout because another user owns it; run "
+                f"`git config --global --add safe.directory {root}`",
+            )
+        ]
+    return [Finding("error", f"git cannot read this repository: {reason}")]
+
+
 def check_docker(which: Which, run: Runner) -> list[Finding]:
     """Check that the Docker daemon answers.
 
@@ -470,6 +521,7 @@ def main(argv: list[str]) -> int:
     hooks_dir = _git_lines(root, "rev-parse", "--git-path", "hooks")
     findings = (
         check_tools(shutil.which)
+        + check_git_repo(root, shutil.which, subprocess.run)
         + check_hooks(root, settings, shutil.which, subprocess.run)
         + (check_git_hooks(root / hooks_dir[0]) if hooks_dir else [])
         + check_docker(shutil.which, subprocess.run)
