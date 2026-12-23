@@ -1,12 +1,12 @@
 {
   "name": "ai-first",
-  "image": "mcr.microsoft.com/devcontainers/base:ubuntu",
+  "image": "mcr.microsoft.com/devcontainers/base:ubuntu-24.04",
   "features": {
     "ghcr.io/devcontainers/features/node:1": { "version": "22" },
     "ghcr.io/devcontainers/features/docker-in-docker:2": {},
     "ghcr.io/devcontainers/features/github-cli:1": {}
   },
-  "postCreateCommand": "curl -LsSf https://astral.sh/uv/install.sh | sh && curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to \"$HOME/.local/bin\" && export PATH=\"$HOME/.local/bin:$PATH\" && npm install -g pnpm && uv python install 3.13 && just setup",
+  "postCreateCommand": "git config --global --add safe.directory ${containerWorkspaceFolder} && curl -LsSf https://astral.sh/uv/install.sh | sh && curl --proto '=https' --tlsv1.2 -sSf https://just.systems/install.sh | bash -s -- --to \"$HOME/.local/bin\" && export PATH=\"$HOME/.local/bin:$PATH\" && npm install -g pnpm && uv python install 3.13 && just setup",
   "forwardPorts": [5173, 8000, 5433],
   "customizations": {
     "vscode": {

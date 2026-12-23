@@ -165,6 +165,59 @@ def test_git_hooks_must_be_installed(doctor: ModuleType, tmp_path: Path) -> None
     assert doctor.check_git_hooks(hooks) == []
 
 
+class _GitRunner:
+    """A fake ``subprocess.run`` for git that fails with a given message."""
+
+    def __init__(self, code: int, stderr: str = "") -> None:
+        self.code, self.stderr = code, stderr
+
+    def __call__(self, argv: list[str], **_: Any) -> subprocess.CompletedProcess[str]:
+        return subprocess.CompletedProcess(argv, self.code, "", self.stderr)
+
+
+def test_a_readable_repository_is_clean(doctor: ModuleType, tmp_path: Path) -> None:
+    (tmp_path / ".git").mkdir()
+    assert doctor.check_git_repo(tmp_path, _which("git"), _GitRunner(0)) == []
+
+
+def test_a_repository_git_refuses_is_an_error_that_names_the_fix(
+    doctor: ModuleType, tmp_path: Path
+) -> None:
+    """Dubious ownership (a root-owned bind mount) made the hooks check vanish silently."""
+    (tmp_path / ".git").mkdir()
+    stderr = f"fatal: detected dubious ownership in repository at '{tmp_path}'"
+    findings = doctor.check_git_repo(tmp_path, _which("git"), _GitRunner(128, stderr))
+    assert [f.level for f in findings] == ["error"]
+    assert (
+        "safe.directory" in findings[0].message and str(tmp_path) in findings[0].message
+    )
+
+
+def test_any_other_git_failure_is_an_error_with_git_s_message(
+    doctor: ModuleType, tmp_path: Path
+) -> None:
+    (tmp_path / ".git").mkdir()
+    findings = doctor.check_git_repo(
+        tmp_path, _which("git"), _GitRunner(128, "fatal: corrupt")
+    )
+    assert [f.level for f in findings] == ["error"]
+    assert "fatal: corrupt" in findings[0].message
+
+
+def test_a_folder_without_git_only_warns_that_git_checks_are_skipped(
+    doctor: ModuleType, tmp_path: Path
+) -> None:
+    findings = doctor.check_git_repo(tmp_path, _which("git"), _GitRunner(0))
+    assert [f.level for f in findings] == ["warn"]
+    assert "not a git repository" in findings[0].message
+
+
+def test_a_missing_git_is_left_to_the_tool_check(
+    doctor: ModuleType, tmp_path: Path
+) -> None:
+    assert doctor.check_git_repo(tmp_path, _which(), _GitRunner(1)) == []
+
+
 def test_docker_not_running_only_warns(doctor: ModuleType) -> None:
     findings = doctor.check_docker(_which("docker"), _Runner(1))
     assert [f.level for f in findings] == ["warn"]
