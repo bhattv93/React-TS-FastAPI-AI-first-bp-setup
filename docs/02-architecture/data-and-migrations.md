@@ -25,7 +25,7 @@ Decision: [ADR-0004](../adr/0004-flyway-over-alembic.md). SQLAlchemy 2.0 is the 
 | Location | `backend/db/migrations/` |
 | Versioned | `V202610241530__create_orders.sql`, a timestamp version that avoids merge collisions between branches |
 | Repeatable | `R__views_order_summary.sql` for views and functions |
-| Config | `backend/db/flyway.toml`, with the URL, user and password from env (`FLYWAY_URL`, `FLYWAY_USER`, `FLYWAY_PASSWORD`) |
+| Config | Environment variables only, set on the `flyway` service in `docker-compose.yml` (`FLYWAY_URL`, `FLYWAY_USER`, `FLYWAY_PASSWORD`, `FLYWAY_LOCATIONS`, `FLYWAY_VALIDATE_MIGRATION_NAMING`); there is no `flyway.toml` |
 | Validation | `flyway validate` in CI; `validateMigrationNaming=true`; `outOfOrder=false` in prod |
 | Immutability | Applied migrations are never edited. A Claude `PreToolUse` hook blocks edits to existing `V*.sql`; Flyway checksums catch the rest |
 | Rollback | Forward-fix only (Community edition): write a new `V…__revert_x.sql` |
