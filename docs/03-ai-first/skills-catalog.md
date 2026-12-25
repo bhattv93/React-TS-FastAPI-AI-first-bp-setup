@@ -19,7 +19,7 @@ Project skills live in `.claude/skills/<name>/SKILL.md`. Claude Code and Copilot
 
 ## Catalog (v1)
 
-**Built (milestone M4):** `jira-story-to-spec`, `implement-from-spec`, `new-api-endpoint`, `new-db-migration`, `new-react-page`, `pr-ready`. **Planned:** the rows below that are not in that list. Each built skill points at real code in the repo as its canonical example, so it cannot drift.
+**Built (milestone M4):** `jira-story-to-spec`, `implement-from-spec`, `new-api-endpoint`, `new-db-migration`, `new-react-page`, `new-react-component`, `generate-tests`, `adr-new`, `pr-ready`. **Planned:** the rows below that are not in that list. Each built skill points at real code in the repo as its canonical example, so it cannot drift.
 
 | Skill | Mode | What it does | Key supporting files | Claude-only fields |
 |-------|------|--------------|----------------------|--------------------|

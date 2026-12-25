@@ -19,6 +19,8 @@ A test fails if a recipe is added to the `justfile` and missing here.
 | `just hooks` | Installs the pre-commit and commit-msg git hooks |
 | `just init --key ACME --product acme --org acme-inc` | Lists the placeholder replacements; adds nothing until `--yes` |
 | `just doctor` | Checks tools, hooks, Docker, ports and leftover placeholders; `--strict` fails on warnings |
+| `just adr-new Use Postgres for storage` | Creates the next-numbered ADR from the template (the `adr-new` skill runs it) |
+| `just coverage-gaps` | Ranks the files with the most untested lines and branches, from the coverage reports (the `generate-tests` skill runs it) |
 | `just bootstrap-repo` | Compares the live GitHub settings with the code and lists the differences; changes nothing until `--apply` |
 
 `just init` options: `--key` (Jira project key, upper case), `--product` (lower-case kebab name), `--org`
