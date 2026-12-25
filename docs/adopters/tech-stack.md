@@ -1,7 +1,7 @@
 ---
-status: draft
+status: accepted
 owner: tech-lead
-last-reviewed: 2026-12-20
+last-reviewed: 2026-12-26
 ---
 
 # Tech Stack and Tooling

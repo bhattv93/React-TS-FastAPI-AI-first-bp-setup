@@ -6,8 +6,9 @@ last-reviewed: 2026-10-24
 
 # Blueprint Docs — React-TS + FastAPI AI-First Boilerplate
 
-These docs describe the target state of this repository *before* it is built. They are the spec for the
-scaffold, and their milestones and stories become the first Jira epics (see [08-roadmap.md](08-roadmap.md)).
+These docs began as the target state of this repository and are now kept in step with what is built. Where a doc
+still describes something not built yet, [12-handoff.md](12-handoff.md) lists it as backlog (milestones and stories:
+[08-roadmap.md](08-roadmap.md)).
 The raw input they were derived from is [project-context.md](project-context.md).
 
 ## Reading order
@@ -38,6 +39,8 @@ The raw input they were derived from is [project-context.md](project-context.md)
 ## Doc conventions
 
 - Every doc starts with frontmatter: `status` (`draft` | `accepted` | `superseded`), `owner`, `last-reviewed`.
+- `accepted` means a person reviewed the doc and `test_docs_acceptance.py` passes: every repository path the doc
+  names in backticks exists. A doc that describes something not built yet stays `draft`.
 - **One fact, one place.** If a doc needs a fact owned by another doc, link to it — do not copy it.
 - **Docs are for humans; AI reaches them on demand.** Never `@import` a doc into a `CLAUDE.md` — imports load
   in full every session. Skills and rules link to the specific doc section they need instead.
