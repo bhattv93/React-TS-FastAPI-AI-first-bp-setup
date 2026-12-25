@@ -13,6 +13,8 @@ ROOT = Path(__file__).parents[3]
 SCRIPT = ROOT / "scripts" / "bootstrap_repo.py"
 RULESET = ROOT / ".github" / "rulesets" / "main.json"
 REPO = "acme/app"
+# Built from two parts so `just init` does not rewrite it in an adopter's copy of this test.
+PLACEHOLDER_TEAMS = "* @" + "org/maintainers\n"
 
 
 @pytest.fixture(name="boot", scope="module")
@@ -242,7 +244,7 @@ def test_placeholder_code_owners_block_the_code_owner_rule(
     boot: ModuleType, tmp_path: Path
 ) -> None:
     (tmp_path / ".github").mkdir()
-    (tmp_path / ".github" / "CODEOWNERS").write_text("* @org/maintainers\n")
+    (tmp_path / ".github" / "CODEOWNERS").write_text(PLACEHOLDER_TEAMS)
     assert boot.blockers(tmp_path, code_owners=True)
     assert boot.blockers(tmp_path, code_owners=False) == []
     (tmp_path / ".github" / "CODEOWNERS").write_text("* @acme/maintainers\n")
@@ -355,7 +357,7 @@ def test_a_dry_run_changes_nothing_and_says_so(
 def test_a_dry_run_lists_what_blocks_an_apply(
     boot: ModuleType, tmp_path: Path, capsys: pytest.CaptureFixture[str]
 ) -> None:
-    assert _run(boot, tmp_path, FakeApi(_bare()), owners="* @org/maintainers\n") == 0
+    assert _run(boot, tmp_path, FakeApi(_bare()), owners=PLACEHOLDER_TEAMS) == 0
     assert "would refuse" in capsys.readouterr().out.lower()
 
 
@@ -363,10 +365,7 @@ def test_apply_refuses_while_code_owners_are_placeholders(
     boot: ModuleType, tmp_path: Path
 ) -> None:
     api = FakeApi(_bare())
-    assert (
-        _run(boot, tmp_path, api, "--apply", "--yes", owners="* @org/maintainers\n")
-        == 2
-    )
+    assert _run(boot, tmp_path, api, "--apply", "--yes", owners=PLACEHOLDER_TEAMS) == 2
     assert api.sent == []
 
 
@@ -403,7 +402,7 @@ def test_skip_code_owners_lets_a_placeholder_repo_apply(
         "--apply",
         "--yes",
         "--skip-code-owners",
-        owners="* @org/m\n",
+        owners=PLACEHOLDER_TEAMS,
     )
     assert code == 0
     body = next(b for m, p, b in api.sent if p == f"repos/{REPO}/rulesets")
@@ -433,3 +432,13 @@ def test_the_repo_defaults_to_the_current_gh_repo(boot: ModuleType) -> None:
     assert run.calls[0][0][:3] == ["gh", "repo", "view"]
     with pytest.raises(RuntimeError, match="--repo"):
         boot.detect_repo(FakeRun(1, err="no repo"))
+
+
+def test_the_script_and_its_tests_hold_no_placeholder_literal_for_init_to_rewrite() -> (
+    None
+):
+    literal = "@" + "org/"
+    assert literal not in SCRIPT.read_text(encoding="utf-8")
+    assert literal not in Path(__file__).read_text(encoding="utf-8").replace(
+        '"@" + "org/', ""
+    )

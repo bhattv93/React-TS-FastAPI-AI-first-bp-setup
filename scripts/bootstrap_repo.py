@@ -26,6 +26,9 @@ from typing import Any, Protocol
 ENVIRONMENT = "claude-automation"
 RULESET_FILE = Path(".github") / "rulesets" / "main.json"
 CODEOWNERS_FILE = Path(".github") / "CODEOWNERS"
+# Built from two parts on purpose: `just init` rewrites the literal everywhere it appears, which would turn
+# this check into one that fails for every adopter.
+PLACEHOLDER_OWNER = "@" + "org/"
 SECURITY_FEATURES = (
     "secret_scanning",
     "secret_scanning_push_protection",
@@ -149,9 +152,9 @@ def blockers(root: Path, code_owners: bool) -> list[str]:
     owners = root / CODEOWNERS_FILE
     if not owners.exists():
         return [f"{CODEOWNERS_FILE} is missing, so no review could satisfy the rule"]
-    if "@org/" in owners.read_text(encoding="utf-8"):
+    if PLACEHOLDER_OWNER in owners.read_text(encoding="utf-8"):
         return [
-            f"{CODEOWNERS_FILE} still names the placeholder `@org/` teams; run `just init`"
+            f"{CODEOWNERS_FILE} still names the placeholder `{PLACEHOLDER_OWNER}` teams; run `just init`"
             " (or pass --skip-code-owners to leave the CODEOWNERS rule out)"
         ]
     return []

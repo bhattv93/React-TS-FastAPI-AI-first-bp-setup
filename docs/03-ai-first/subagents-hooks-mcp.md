@@ -8,7 +8,7 @@ last-reviewed: 2026-12-15
 
 ## Subagents (`.claude/agents/*.md`)
 
-> **Built:** `backend-reviewer`, `frontend-reviewer`, `code-reviewer` and `spec-verifier` (Sonnet), `test-triage` (Haiku). The other rows are planned. Every agent pins `model` and `maxTurns` and declares `disallowedTools`; the lint enforces it. When to invoke each: [the delegation map](agents-and-supervision.md#when-to-invoke-which-agent-the-delegation-map).
+> **Built:** `guard_protected_files.py` and `guard_bash.py` (PreToolUse), `guard_prompt.py` (UserPromptSubmit), `format_changed_file.py` (PostToolUse), `session_context.py` (SessionStart), all covered by unit tests and run with `uv run --no-project python`. `just doctor` starts every hook on an empty event, so a hook that cannot run is reported instead of silently failing open.
 
 Subagents run in their own context window. Use them for specialist work whose intermediate output shouldn't
 pollute the main session. VS Code Copilot also reads this folder (Claude agent format).
@@ -49,9 +49,10 @@ on stdin, and exit code `2` blocks the call, with the reason on stderr sent back
 | Event | Matcher | Script | Behaviour |
 |-------|---------|--------|-----------|
 | `PreToolUse` | `Edit\|Write\|MultiEdit` | `guard_protected_files.py` | **Blocks** edits to `.env*` (except `.env.example`), **already committed** `backend/db/migrations/V*.sql`, generated `frontend/src/api/schema.d.ts`, and lockfiles |
-| `PreToolUse` | `Bash` | `guard_bash.py` | Blocks `git push --force`, `aws cloudformation deploy`/`delete-stack`, `terraform apply`/`destroy`, `flyway clean`, and `rm -rf` outside the repo |
+| `PreToolUse` | `Bash\|PowerShell` | `guard_bash.py` | **Blocks** recursive deletes of the filesystem root, home, the working folder, a wildcard or `.git`, and raw disk writes. **Asks** before `git reset --hard`, `git clean -f`, `git checkout .`, `git branch -D`, `DROP TABLE` or `TRUNCATE TABLE`, `docker volume rm`, `docker compose down -v` and `curl ... \| sh`. A command name counts only where a command starts, so prose that mentions one is not blocked. Force pushes, `terraform apply` and `flyway clean` stay in the `deny` rules below |
+| `UserPromptSubmit` | — | `guard_prompt.py` | **Blocks** a prompt that holds an AWS key, a GitHub, Slack or API token, a private key, a JSON web token, a `password=`-style assignment, a payment card number (Luhn-checked) or a US social security number (ADR-0009). The message names the kind and never repeats the value. Email addresses are not matched: they are too common in harmless examples |
 | `PostToolUse` | `Edit\|Write\|MultiEdit` | `format_changed_file.py` | Formats the edited file by extension: `.py` → isort + black; `.ts/.tsx/.json/.md` → prettier. Fast and per-file |
-| `SessionStart` | — | `session_context.py` | Reads the branch (`type/AIFS-0001/…`) and injects "Current story AIFS-0001; spec: docs/specs/AIFS-0001.md (status: …)" |
+| `SessionStart` | — | `session_context.py` | Reads the branch (`type/AIFS-0001/…`) and injects "Current story AIFS-0001; spec: docs/specs/AIFS-0001.md (status: …)". It has no matcher, so it also runs after `/compact` and `/clear`: the story context returns without a separate `PreCompact` hook |
 | `Stop` | — | (optional, off by default) | Runs a quick lint on changed files and returns the failures, so the agent fixes them before handing back |
 
 The full gates (mypy, pytest, coverage) are **not** hooks, because they are too slow per edit. They run in

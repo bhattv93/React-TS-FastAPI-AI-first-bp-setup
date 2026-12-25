@@ -64,7 +64,7 @@ then generate the TS client) · `db-migrate` · `db-new name=…`
 | `rules/**` | Path-scoped conventions ([planned list](03-ai-first/context-strategy.md#planned-files)) |
 | `skills/**` | [Skills catalog](03-ai-first/skills-catalog.md) |
 | `agents/*.md` | Subagents |
-| `hooks/*.py` | `guard_protected_files.py`, `guard_bash.py`, `format_changed_file.py`, `session_context.py` |
+| `hooks/*.py` | `guard_protected_files.py`, `guard_bash.py`, `guard_prompt.py`, `format_changed_file.py`, `session_context.py` |
 | `README.md` | Currently empty. Becomes a short map of this folder with a link to md-governance |
 
 ## `.vscode/`
