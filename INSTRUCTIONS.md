@@ -78,11 +78,16 @@ Two terminals: `just dev-backend` (`http://localhost:8000`, docs at `/docs`) and
 
 These are repository settings, so they are yours to apply:
 
-1. **Branch protection or ruleset on `main`:** require a pull request, require the `gate` status check and
-   CODEOWNERS review, block force pushes. Only `gate` is required; see [CI](docs/06-delivery/ci.md).
-2. **Security:** enable private vulnerability reporting, Dependabot alerts, secret scanning with push
-   protection. Turn off CodeQL "default setup" if it is on; `codeql.yml` replaces it.
-3. **CODEOWNERS:** replace the placeholder teams in `.github/CODEOWNERS` with real ones.
+1. **CODEOWNERS:** replace the placeholder teams in `.github/CODEOWNERS` with real ones (`just init` does
+   this when you pass `--org`).
+2. **Settings as code:** `just bootstrap-repo` compares your repository with `.github/rulesets/main.json`
+   and lists the differences without changing anything. When the list looks right, run
+   `just bootstrap-repo --apply --reviewer YOUR-LOGIN`. It sets the `main` ruleset (pull request, the `gate`
+   check, CODEOWNERS review, squash only, no force push), secret scanning with push protection, Dependabot
+   alerts and security updates, private vulnerability reporting, and reviewers on the `claude-automation`
+   environment. It asks before it writes, and it needs a `gh` login that administers the repository.
+   Only `gate` is required; see [CI](docs/06-delivery/ci.md).
+3. **CodeQL:** turn off "default setup" if it is on; `codeql.yml` replaces it.
 4. **Optional:** the Claude automation stays dormant until you set a variable and a secret; read
    [self-improving loop](docs/03-ai-first/self-improving-loop.md) first.
 

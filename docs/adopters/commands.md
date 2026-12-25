@@ -19,11 +19,18 @@ A test fails if a recipe is added to the `justfile` and missing here.
 | `just hooks` | Installs the pre-commit and commit-msg git hooks |
 | `just init --key ACME --product acme --org acme-inc` | Lists the placeholder replacements; adds nothing until `--yes` |
 | `just doctor` | Checks tools, hooks, Docker, ports and leftover placeholders; `--strict` fails on warnings |
+| `just bootstrap-repo` | Compares the live GitHub settings with the code and lists the differences; changes nothing until `--apply` |
 
 `just init` options: `--key` (Jira project key, upper case), `--product` (lower-case kebab name), `--org`
 (GitHub organisation), `--jira-url`, `--holder` (licence holder), `--yes` (apply), `--force` (run again after
 `.init-done` exists), `--root` (another checkout). Quotes around a multi-word `--holder` are optional: `just`
 passes its arguments on unquoted, so the script joins the words itself. It uses only the Python standard library.
+
+`just bootstrap-repo` options: `--repo OWNER/NAME` (default: the current `gh` repository), `--reviewer USER` or
+`ORG/TEAM` (repeatable; required reviewers of the `claude-automation` environment), `--approvals N` (default 1),
+`--skip-code-owners` (leave the CODEOWNERS rule out), `--apply` (write; asks first), `--yes` (do not ask). It
+refuses `--apply` while CODEOWNERS still names `@org/` teams, because the rule would then block every merge.
+Rerunning is safe: only differing settings are written.
 
 ## Run
 

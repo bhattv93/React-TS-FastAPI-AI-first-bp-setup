@@ -64,6 +64,9 @@ Standards for all workflows:
 
 ## Branch protection (repository ruleset on `main`)
 
+The ruleset is code: `.github/rulesets/main.json`, applied by `just bootstrap-repo` (a dry run unless `--apply`).
+Change the file in a pull request, then rerun the command; it updates a ruleset that drifted.
+
 - Require a PR. Require the **`gate`** status check. Require branches to be up to date.
 - At least one approval from **CODEOWNERS**, and two for `infra/**`, `.github/workflows/**`, `.claude/**` and
   `backend/db/migrations/**` (via CODEOWNERS teams).
