@@ -44,7 +44,7 @@ or a CI gate. Instruction files are advisory; hooks and CI are enforced.
 
 ## Planned files
 
-> **Built:** the three `CLAUDE.md` files, the `backend/`, `frontend/`, `ci/`, `docs/`, `docker/` and `security/` rule files listed in `.claude/rules/` (named by topic, for example `python-style.md`), five subagents, nine skills, five hooks. The tree below is the original plan; `infra/` files wait for milestone M5.
+> **Built:** the three `CLAUDE.md` files, the `backend/`, `frontend/`, `ci/`, `docs/`, `docker/` and `security/` rule files listed in `.claude/rules/` (named by topic, for example `python-style.md`), five subagents, ten skills, five hooks. The tree below is the original plan; `infra/` files wait for milestone M5.
 
 ```text
 CLAUDE.md                                   # ≤150 lines

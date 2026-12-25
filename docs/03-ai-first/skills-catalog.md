@@ -19,7 +19,7 @@ Project skills live in `.claude/skills/<name>/SKILL.md`. Claude Code and Copilot
 
 ## Catalog (v1)
 
-**Built (milestone M4):** `jira-story-to-spec`, `implement-from-spec`, `new-api-endpoint`, `new-db-migration`, `new-react-page`, `new-react-component`, `generate-tests`, `adr-new`, `pr-ready`. **Planned:** the rows below that are not in that list. Each built skill points at real code in the repo as its canonical example, so it cannot drift.
+**Built (milestone M4):** `jira-story-to-spec`, `implement-from-spec`, `new-api-endpoint`, `new-db-migration`, `new-react-page`, `new-react-component`, `generate-tests`, `adr-new`, `security-triage`, `pr-ready`. **Planned:** the rows below that are not in that list. Each built skill points at real code in the repo as its canonical example, so it cannot drift.
 
 | Skill | Mode | What it does | Key supporting files | Claude-only fields |
 |-------|------|--------------|----------------------|--------------------|
@@ -33,6 +33,7 @@ Project skills live in `.claude/skills/<name>/SKILL.md`. Claude Code and Copilot
 | `quality-gate` | Auto | Runs `just check` (or one side), parses failures, fixes them, and repeats until the run is green or a limit is hit | `scripts/run_gates.py` | `allowed-tools: Bash(just *)` |
 | `pr-ready` | User | Final checklist: gates, AC→test map, docs/rules updated. Writes a conventional PR title with the key (`feat(scope): … (AIFS-0001)`) and a body from the template | `just change-scope`, `just ac-trace`; `.github/pull_request_template.md` (link) | — |
 | `bugfix-from-jira` | User | Bug issue → reproduce with a failing test → fix → regression note on the Jira issue | `workflow.md` | — |
+| `security-triage` | Auto | Turns a dependency or code security finding into a rated decision with a due date: upgrade, replace, remove or a time-boxed exception; prepares the Jira bug text | The severity policy in `docs/07-engineering-process/vulnerability-management.md`, `.github/security-exceptions.json` | — |
 | `adr-new` | User | Creates the next-numbered ADR from `docs/adr/0000-template.md` | — | — |
 | `deploy-backend` | User | Triggers the GHA deploy workflow (`gh workflow run`) for an env and watches it. Never runs IaC apply locally | `envs.md` | `allowed-tools: Bash(gh workflow *)` |
 | `deploy-frontend` | User | Same as above, for the SPA | `envs.md` | same |

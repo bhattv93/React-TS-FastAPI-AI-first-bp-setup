@@ -1,12 +1,28 @@
 """The dependency-health script shared by `just deps-check` and CI."""
 
 import importlib.util
+import json
+from datetime import date
 from pathlib import Path
 from types import ModuleType
 
 import pytest
 
-SCRIPT = Path(__file__).parents[3] / "scripts" / "check_deps.py"
+ROOT = Path(__file__).parents[3]
+SCRIPT = ROOT / "scripts" / "check_deps.py"
+EXCEPTIONS_CHECK = "exceptions: approved, complete and not expired"
+TODAY = date(2027, 1, 10)
+EXCEPTION = {
+    "id": "PYSEC-2099-1",
+    "ecosystem": "backend",
+    "package": "demo",
+    "ticket": "AIFS-0100",
+    "reason": "no patched release yet",
+    "mitigation": "the vulnerable function is not reachable from any route",
+    "approved-by": "tech-lead",
+    "approved": "2027-01-01",
+    "expires": "2027-03-01",
+}
 
 
 @pytest.fixture(name="deps")
@@ -24,6 +40,7 @@ def test_backend_checks_cover_lock_compatibility_and_audit(deps: ModuleType) -> 
         "backend: lockfile matches pyproject.toml",
         "backend: installed packages are compatible",
         "backend: pip-audit (known vulnerabilities)",
+        EXCEPTIONS_CHECK,
     ]
 
 
@@ -34,8 +51,9 @@ def test_frontend_checks_cover_audit_and_fresh_peer_resolution(
     assert names == [
         "frontend: pnpm audit (high and critical)",
         "frontend: peer dependencies resolve from scratch",
+        EXCEPTIONS_CHECK,
     ]
-    assert len(deps.build_checks("all")) == 5
+    assert len(deps.build_checks("all")) == 6
 
 
 def test_every_failing_check_is_reported_and_none_are_skipped(deps: ModuleType) -> None:
@@ -47,7 +65,7 @@ def test_every_failing_check_is_reported_and_none_are_skipped(deps: ModuleType) 
 
     failed = deps.run_checks(deps.build_checks("backend"), runner)
     assert failed == ["backend: lockfile matches pyproject.toml"]
-    assert len(seen) == 3
+    assert len(seen) == 3  # the exceptions check runs no command
 
 
 def test_fresh_peer_resolution_uses_a_temp_copy_with_strict_peers(
@@ -89,3 +107,94 @@ def test_main_rejects_unknown_targets_and_aggregates_results(
     assert deps.main(["check_deps", "backend"]) == 0
     monkeypatch.setattr(deps, "run_checks", lambda _checks: ["something"])
     assert deps.main(["check_deps", "frontend"]) == 1
+
+
+# --- security exceptions (docs/07-engineering-process/vulnerability-management.md) ----------------------
+
+
+def _exceptions(tmp_path: Path, *items: dict[str, str]) -> Path:
+    path = tmp_path / "security-exceptions.json"
+    path.write_text(json.dumps({"exceptions": list(items)}), encoding="utf-8")
+    return path
+
+
+def test_no_exceptions_file_means_no_exceptions(
+    deps: ModuleType, tmp_path: Path
+) -> None:
+    assert deps.load_exceptions(tmp_path / "missing.json", TODAY) == ([], [])
+
+
+def test_a_complete_current_exception_is_active(
+    deps: ModuleType, tmp_path: Path
+) -> None:
+    active, problems = deps.load_exceptions(_exceptions(tmp_path, EXCEPTION), TODAY)
+    assert (active, problems) == (["PYSEC-2099-1"], [])
+
+
+@pytest.mark.parametrize(
+    ("change", "expected"),
+    [
+        ({"expires": "2027-01-09"}, "expired"),
+        ({"expires": "2027-04-02"}, "90 days"),
+        ({"expires": "2026-12-01"}, "before"),
+        ({"approved-by": ""}, "approved-by"),
+        ({"ticket": ""}, "ticket"),
+        ({"ecosystem": "frontend"}, "backend"),
+        ({"expires": "soon"}, "date"),
+    ],
+)
+def test_a_flawed_exception_is_reported_and_never_suppresses(
+    deps: ModuleType, tmp_path: Path, change: dict[str, str], expected: str
+) -> None:
+    active, problems = deps.load_exceptions(
+        _exceptions(tmp_path, {**EXCEPTION, **change}), TODAY
+    )
+    assert active == []
+    assert (
+        len(problems) == 1 and "PYSEC-2099-1" in problems[0] and expected in problems[0]
+    )
+
+
+def test_a_missing_field_is_named(deps: ModuleType, tmp_path: Path) -> None:
+    item = {k: v for k, v in EXCEPTION.items() if k != "mitigation"}
+    _active, problems = deps.load_exceptions(_exceptions(tmp_path, item), TODAY)
+    assert "mitigation" in problems[0]
+
+
+def test_an_unreadable_exceptions_file_is_a_problem(
+    deps: ModuleType, tmp_path: Path
+) -> None:
+    path = tmp_path / "security-exceptions.json"
+    path.write_text("{not json", encoding="utf-8")
+    assert deps.load_exceptions(path, TODAY)[1]
+
+
+def test_pip_audit_ignores_only_active_exceptions(
+    deps: ModuleType, tmp_path: Path
+) -> None:
+    expired = {**EXCEPTION, "id": "PYSEC-2099-2", "expires": "2027-01-02"}
+    path = _exceptions(tmp_path, EXCEPTION, expired)
+    seen: list[list[str]] = []
+    deps.run_checks(
+        deps.build_checks("backend", path, TODAY), lambda c, _cwd: seen.append(c) or 0
+    )
+    audit = next(c for c in seen if c[:3] == ["uv", "run", "pip-audit"])
+    assert audit == ["uv", "run", "pip-audit", "--ignore-vuln", "PYSEC-2099-1"]
+
+
+def test_the_exceptions_check_fails_on_a_problem_and_passes_otherwise(
+    deps: ModuleType, tmp_path: Path
+) -> None:
+    bad = deps.build_checks(
+        "backend", _exceptions(tmp_path, {**EXCEPTION, "approved-by": ""}), TODAY
+    )
+    assert deps.run_checks(bad, lambda _c, _cwd: 0) == [EXCEPTIONS_CHECK]
+    good = deps.build_checks("backend", _exceptions(tmp_path, EXCEPTION), TODAY)
+    assert deps.run_checks(good, lambda _c, _cwd: 0) == []
+
+
+def test_the_shipped_exceptions_file_is_valid() -> None:
+    data = json.loads(
+        (ROOT / ".github" / "security-exceptions.json").read_text(encoding="utf-8")
+    )
+    assert isinstance(data["exceptions"], list)

@@ -12,18 +12,38 @@ Backend: lockfile matches ``pyproject.toml``, installed packages are mutually co
 Frontend: ``pnpm audit`` finds no high or critical vulnerabilities, and the dependency graph resolves **from
 scratch** with strict peer dependencies (a stale lockfile can hide unmet peers).
 
+Exceptions: a finding that cannot be fixed in time is recorded in ``.github/security-exceptions.json`` (see
+``docs/07-engineering-process/vulnerability-management.md``). Each needs a ticket, a reason, a mitigation, an
+approver and an expiry within 90 days. A complete, current backend exception is passed to ``pip-audit``; an
+incomplete or expired one fails the run and suppresses nothing.
+
 Requires ``uv`` and ``pnpm`` on ``PATH`` and the dependencies already installed.
 """
 
+import json
 import shutil
 import subprocess
 import sys
 import tempfile
 from collections.abc import Callable
 from dataclasses import dataclass
+from datetime import date
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
+EXCEPTIONS_FILE = ROOT / ".github" / "security-exceptions.json"
+EXCEPTION_FIELDS = (
+    "id",
+    "ecosystem",
+    "package",
+    "ticket",
+    "reason",
+    "mitigation",
+    "approved-by",
+    "approved",
+    "expires",
+)
+MAX_EXCEPTION_DAYS = 90
 Runner = Callable[[list[str], Path], int]
 
 
@@ -105,19 +125,102 @@ def _fresh_peer_resolution(runner: Runner) -> int:
         )
 
 
-def build_checks(target: str) -> list[Check]:
+def _problems_with(item: dict[str, str], today: date) -> list[str]:
+    """List what is wrong with one exception entry (empty when it is complete and current)."""
+    name = item.get("id") or "(no id)"
+    missing = [f for f in EXCEPTION_FIELDS if not str(item.get(f, "")).strip()]
+    if missing:
+        return [f"exception {name}: missing {', '.join(missing)}"]
+    if item["ecosystem"] != "backend":
+        return [
+            f"exception {name}: only backend (pip-audit) exceptions are wired; "
+            "ask a maintainer about a frontend one"
+        ]
+    try:
+        approved = date.fromisoformat(item["approved"])
+        expires = date.fromisoformat(item["expires"])
+    except ValueError:
+        return [f"exception {name}: approved and expires must be dates like 2027-01-31"]
+    if expires < approved:
+        return [f"exception {name}: expires is before it was approved"]
+    if (expires - approved).days > MAX_EXCEPTION_DAYS:
+        return [f"exception {name}: lasts more than {MAX_EXCEPTION_DAYS} days"]
+    if expires < today:
+        return [
+            f"exception {name}: expired on {expires}; fix the finding or renew it with approval"
+        ]
+    return []
+
+
+def load_exceptions(path: Path, today: date) -> tuple[list[str], list[str]]:
+    """Read the exceptions file.
+
+    Parameters
+    ----------
+    path : Path
+        ``.github/security-exceptions.json``; a missing file means no exceptions.
+    today : date
+        The date to test expiry against.
+
+    Returns
+    -------
+    tuple[list[str], list[str]]
+        The advisory ids that may be ignored, and the problems found. An entry with any problem
+        suppresses nothing.
+    """
+    if not path.exists():
+        return [], []
+    try:
+        items = json.loads(path.read_text(encoding="utf-8"))["exceptions"]
+    except (ValueError, KeyError, TypeError) as error:
+        return [], [f"{path.name} is not a valid exceptions file: {error!r}"]
+    active: list[str] = []
+    problems: list[str] = []
+    for item in items:
+        found = _problems_with(item, today)
+        problems += found
+        if not found:
+            active.append(item["id"])
+    return active, problems
+
+
+def _exceptions_check(path: Path, today: date) -> Check:
+    """Build the check that fails while any exception is incomplete, unapproved or expired."""
+
+    def run(_runner: Runner) -> int:
+        problems = load_exceptions(path, today)[1]
+        for problem in problems:
+            print(problem, file=sys.stderr)
+        return 1 if problems else 0
+
+    return Check("exceptions: approved, complete and not expired", run)
+
+
+def build_checks(
+    target: str, exceptions_path: Path = EXCEPTIONS_FILE, today: date | None = None
+) -> list[Check]:
     """Return the checks for ``target``.
 
     Parameters
     ----------
     target : str
         ``backend``, ``frontend`` or ``all``.
+    exceptions_path : Path, optional
+        The security exceptions file; injectable for tests.
+    today : date | None, optional
+        The date to test expiry against; today when omitted.
 
     Returns
     -------
     list[Check]
         Checks to run, in order.
     """
+    today = today or date.today()
+    ignored = [
+        arg
+        for vuln in load_exceptions(exceptions_path, today)[0]
+        for arg in ("--ignore-vuln", vuln)
+    ]
     backend = ROOT / "backend"
     frontend = ROOT / "frontend"
     checks: list[Check] = []
@@ -135,7 +238,7 @@ def build_checks(target: str) -> list[Check]:
             ),
             _command_check(
                 "backend: pip-audit (known vulnerabilities)",
-                ["uv", "run", "pip-audit"],
+                ["uv", "run", "pip-audit", *ignored],
                 backend,
             ),
         ]
@@ -151,6 +254,7 @@ def build_checks(target: str) -> list[Check]:
                 _fresh_peer_resolution,
             ),
         ]
+    checks.append(_exceptions_check(exceptions_path, today))
     return checks
 
 
