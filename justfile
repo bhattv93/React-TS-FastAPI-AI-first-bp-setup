@@ -56,6 +56,14 @@ db-migrate:
 db-new name:
     uv run --project backend python backend/scripts/new_migration.py {{name}}
 
+# Create the next-numbered ADR from the template, e.g. `just adr-new Use Postgres for storage`.
+adr-new *title:
+    uv run --no-project python .claude/skills/adr-new/scripts/new_adr.py {{title}}
+
+# List the files with the most untested lines and branches (run `just test-backend` or `just test-frontend` first).
+coverage-gaps *args:
+    uv run --no-project python .claude/skills/generate-tests/scripts/coverage_gaps.py {{args}}
+
 # API with hot reload on http://localhost:8000 (run `just db-up` first).
 [working-directory: 'backend']
 dev-backend:
