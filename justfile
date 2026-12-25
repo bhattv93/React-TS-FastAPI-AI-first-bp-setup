@@ -34,6 +34,10 @@ init *args:
 doctor *args:
     uv run --no-project python scripts/doctor.py {{args}}
 
+# Show how this repo's GitHub settings differ from the code (ruleset, security features, environment). A dry run: add `--apply` to write.
+bootstrap-repo *args:
+    uv run --no-project python scripts/bootstrap_repo.py {{args}}
+
 # ---------------------------------------------------------------- run
 
 # Start the database and apply migrations (Docker required).
