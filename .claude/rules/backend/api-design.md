@@ -10,7 +10,7 @@ paths:
   under `/api/v1`.
 - Routers do HTTP only: parse, call one service function, return a schema. No SQL, no business rules.
 - Declare `response_model` and the success `status_code` on every route. Use `SessionDep` and `SettingsDep`
-  from `api/deps.py`.
+  from `api/deps.py`. Every route except the health probes also takes `CurrentUserDep`.
 - Schemas are Pydantic v2: `XCreate`, `XUpdate`, `XRead`. Read models set
   `model_config = ConfigDict(from_attributes=True)`. Schemas never import ORM models.
 - Errors use the standard envelope through the domain exceptions; do not invent new error shapes.

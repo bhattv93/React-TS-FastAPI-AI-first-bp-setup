@@ -13,14 +13,14 @@ paths:
 
 ## Steps
 
-1. **Service** `src/services/<domain>Service.ts`: call the generated client, check `response.ok`, throw
-   `toApiError(...)`. Run `just api-gen` first if the backend contract changed.
-2. **Hook** `src/hooks/use<Domain>.ts`: wrap TanStack Query around the service. Components never import
-   TanStack or services (ESLint enforces it).
-3. **MSW handler** in `src/tests/handlers.ts` for each new endpoint.
-4. **Test first** `src/pages/<Name>Page.test.tsx`: loading, success and error states; query by role or
+1. **Test first** `src/pages/<Name>Page.test.tsx`: loading, success and error states; query by role or
    label; one test per acceptance criterion, titled `AC-n: ...` inside a `describe('<KEY> ...')` block, so
-   `just ac-trace <KEY>` can tell this story's `AC-1` from another's.
+   `just ac-trace <KEY>` can tell this story's `AC-1` from another's. Run it and watch it fail.
+2. **MSW handler** in `src/tests/handlers.ts` for each new endpoint.
+3. **Service** `src/services/<domain>Service.ts`: call the generated client, check `response.ok`, throw
+   `toApiError(...)`. Run `just api-gen` first if the backend contract changed.
+4. **Hook** `src/hooks/use<Domain>.ts`: wrap TanStack Query around the service. Components never import
+   TanStack or services (ESLint enforces it).
 5. **Page** `src/pages/<Name>Page.tsx` using Tailwind utility classes and the shared components. Add the
    route to `src/routes.tsx`.
 6. **Verify:** `just lint-frontend` and `just test-frontend`.

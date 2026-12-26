@@ -32,10 +32,17 @@ ALTER TABLE item ADD COLUMN unit VARCHAR(10) NULL;
 
 Backfill existing rows (small table: a migration; large table: a batched job), then, in release 2, enforce it
 without a long exclusive scan: a `NOT VALID` check is instant, `VALIDATE` takes a weak lock, and since
-PostgreSQL 12 `SET NOT NULL` reuses the validated check instead of scanning.
+PostgreSQL 12 `SET NOT NULL` reuses the validated check instead of scanning. Use two migrations: Flyway runs
+each in its own transaction, so validating in the first would hold its exclusive lock for the whole scan.
 
 ```sql
+SET lock_timeout = '5s';
 ALTER TABLE item ADD CONSTRAINT ck_item_unit_not_null CHECK (unit IS NOT NULL) NOT VALID;
+```
+
+```sql
+-- next migration
+SET lock_timeout = '5s';
 ALTER TABLE item VALIDATE CONSTRAINT ck_item_unit_not_null;
 ALTER TABLE item ALTER COLUMN unit SET NOT NULL;
 ```

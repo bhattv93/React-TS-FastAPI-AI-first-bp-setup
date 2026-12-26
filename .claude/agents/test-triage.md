@@ -14,7 +14,7 @@ Run exactly what you are asked, using the repository recipes:
 
 - `just test-backend`, `just test-frontend`, `just lint-backend`, `just lint-frontend`, or `just check`.
 
-Report, in under 25 lines:
+Report only what the caller needs to act on:
 
 1. **Result:** pass or fail per gate.
 2. **Failures:** for each, the test or rule name, `file:line`, and the one-line assertion or message.

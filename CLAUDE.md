@@ -28,7 +28,8 @@ Claude Code is the primary AI tool; GitHub Copilot in VS Code reads these same f
 - `just doctor` checks tools, Claude and git hooks, Docker, ports and leftover placeholders (`--strict` fails on warnings).
 - `just db-up` starts Postgres and applies migrations (Docker).
 - `just dev-backend` / `just dev-frontend` run the servers with reload.
-- `just check` runs every gate CI runs. Run it before saying work is done.
+- `just check` runs the local gates; run it before saying work is done. CI also runs security scans
+  (`just deps-check` covers the dependency audit).
 - `just lint-backend`, `just lint-frontend`, `just test-backend`, `just test-frontend` run one gate.
 - `just api-gen` re-exports the OpenAPI schema and regenerates the TypeScript client.
 - `just db-new <name>` creates a new Flyway migration file; `just check-migrations` checks its safety rules.

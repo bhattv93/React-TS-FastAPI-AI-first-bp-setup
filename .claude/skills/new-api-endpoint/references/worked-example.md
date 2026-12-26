@@ -72,7 +72,8 @@ them):
 
 ```python
 async def get_item(session: AsyncSession, item_id: int) -> Item:
-    item = await session.get(Item, item_id)
+    async with session.begin():
+        item = await session.get(Item, item_id)
     if item is None:
         raise NotFoundError(f"Item {item_id} does not exist", details={"id": item_id})
     return item
@@ -80,11 +81,10 @@ async def get_item(session: AsyncSession, item_id: int) -> Item:
 
 async def create_item(session: AsyncSession, *, sku: str, name: str) -> Item:
     item = Item(sku=sku, name=name)
-    session.add(item)
     try:
-        await session.commit()
+        async with session.begin():
+            session.add(item)
     except IntegrityError as exc:
-        await session.rollback()
         raise ConflictError(f"SKU {sku} is already used", details={"sku": sku}) from exc
     await session.refresh(item)
     return item

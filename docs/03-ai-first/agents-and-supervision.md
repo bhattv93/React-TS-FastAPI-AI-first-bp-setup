@@ -46,7 +46,7 @@ All are read-mostly and **pin their model**, which the AI-config lint enforces.
 | `frontend-reviewer` | Sonnet | 15 | Reviews `frontend/**`: layering, data fetching, UI states, accessibility, test quality, frontend security |
 | `code-reviewer` | Sonnet | 15 | Cross-cutting and security: spec fidelity, contracts between layers, secrets and PII, dependencies, docs kept in sync |
 | `spec-verifier` | Sonnet | 12 | Maps every `AC-n` to a test and rates it covered, weak or missing (the verdict is a judgement, so not Haiku) |
-| `test-triage` | Haiku | 10 | Runs recipes and returns a 25-line summary instead of raw logs |
+| `test-triage` | Haiku | 10 | Runs recipes and returns a short summary instead of raw logs |
 
 Every agent is read-only (`disallowedTools: Edit, Write, NotebookEdit`), pins `model` and `maxTurns`, and has an
 output budget in its prompt. `tools` cannot restrict `Bash` by command pattern, so which commands may run is
@@ -65,11 +65,11 @@ trigger so automatic delegation works without this table.
 
 | Agent | Invoke when | Typical caller | Pass it | Returns |
 |-------|-------------|----------------|---------|---------|
-| `backend-reviewer` | The diff touches `backend/**` | `pr-ready`, a human before pushing | Base ref or PR number | At most 30 lines |
-| `frontend-reviewer` | The diff touches `frontend/**` | `pr-ready`, a human before pushing | Base ref or PR number | At most 30 lines |
-| `code-reviewer` | Any diff, always alongside the side reviewers | `pr-ready` | Base ref or PR number, spec key | At most 30 lines |
+| `backend-reviewer` | The diff touches `backend/**` | `pr-ready`, a human before pushing | Base ref or PR number | Findings, most severe first |
+| `frontend-reviewer` | The diff touches `frontend/**` | `pr-ready`, a human before pushing | Base ref or PR number | Findings, most severe first |
+| `code-reviewer` | Any diff, always alongside the side reviewers | `pr-ready` | Base ref or PR number, spec key | Findings, most severe first |
 | `spec-verifier` | A story with `docs/specs/<KEY>.md` is implemented | `implement-from-spec`, `pr-ready` | The key | Table, gaps first |
-| `test-triage` | A test or lint run is expected to be noisy | `implement-from-spec`, `pr-ready` | The `just` recipe | At most 25 lines |
+| `test-triage` | A test or lint run is expected to be noisy | `implement-from-spec`, `pr-ready` | The `just` recipe | A short summary |
 | `Explore` (built-in) | A broad search across many files | `jira-story-to-spec` | A question | A conclusion, not file dumps |
 
 A diff that touches both sides runs `backend-reviewer` and `frontend-reviewer` in parallel, then `code-reviewer`.

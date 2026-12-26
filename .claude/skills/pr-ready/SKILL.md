@@ -38,4 +38,5 @@ When to invoke each: [delegation map](../../../docs/03-ai-first/agents-and-super
 
 ## Never
 
-Open, push or merge without the user's go-ahead. Never weaken a gate to get a green check.
+Merge a pull request (a person merges), or push or open one without the user's go-ahead. Never weaken a gate to
+get a green check.
