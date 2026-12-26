@@ -7,7 +7,7 @@ argument-hint: "[advisory id, package or alert]"
 # Security triage
 
 **Policy to apply:** `docs/07-engineering-process/vulnerability-management.md` (severity table, fix targets,
-exceptions). **Canonical example of a fix:** a Dependabot upgrade pull request that passes `just deps-check`.
+exceptions). **Canonical example of a fix:** `scripts/check_deps.py` and `.github/security-exceptions.json` (the enforced exception path).
 Read the policy's severity table first; do not recall the day counts from memory.
 
 ## Steps

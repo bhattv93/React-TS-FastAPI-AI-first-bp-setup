@@ -29,6 +29,7 @@ from collections.abc import Callable
 from dataclasses import dataclass
 from datetime import date
 from pathlib import Path
+from typing import Any
 
 ROOT = Path(__file__).resolve().parents[1]
 EXCEPTIONS_FILE = ROOT / ".github" / "security-exceptions.json"
@@ -125,10 +126,14 @@ def _fresh_peer_resolution(runner: Runner) -> int:
         )
 
 
-def _problems_with(item: dict[str, str], today: date) -> list[str]:
+def _problems_with(item: dict[str, Any], today: date) -> list[str]:
     """List what is wrong with one exception entry (empty when it is complete and current)."""
     name = item.get("id") or "(no id)"
-    missing = [f for f in EXCEPTION_FIELDS if not str(item.get(f, "")).strip()]
+    missing = [
+        f
+        for f in EXCEPTION_FIELDS
+        if not (isinstance(item.get(f), str) and item[f].strip())
+    ]
     if missing:
         return [f"exception {name}: missing {', '.join(missing)}"]
     if item["ecosystem"] != "backend":
@@ -141,6 +146,8 @@ def _problems_with(item: dict[str, str], today: date) -> list[str]:
         expires = date.fromisoformat(item["expires"])
     except ValueError:
         return [f"exception {name}: approved and expires must be dates like 2027-01-31"]
+    if approved > today:
+        return [f"exception {name}: approved is in the future"]
     if expires < approved:
         return [f"exception {name}: expires is before it was approved"]
     if (expires - approved).days > MAX_EXCEPTION_DAYS:
@@ -172,11 +179,16 @@ def load_exceptions(path: Path, today: date) -> tuple[list[str], list[str]]:
         return [], []
     try:
         items = json.loads(path.read_text(encoding="utf-8"))["exceptions"]
-    except (ValueError, KeyError, TypeError) as error:
+    except (OSError, ValueError, KeyError, TypeError) as error:
         return [], [f"{path.name} is not a valid exceptions file: {error!r}"]
+    if not isinstance(items, list):
+        return [], [f"{path.name}: 'exceptions' must be a list"]
     active: list[str] = []
     problems: list[str] = []
     for item in items:
+        if not isinstance(item, dict):
+            problems.append(f"{path.name}: every exception must be an object")
+            continue
         found = _problems_with(item, today)
         problems += found
         if not found:

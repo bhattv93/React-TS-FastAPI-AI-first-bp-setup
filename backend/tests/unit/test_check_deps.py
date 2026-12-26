@@ -5,6 +5,7 @@ import json
 from datetime import date
 from pathlib import Path
 from types import ModuleType
+from typing import Any
 
 import pytest
 
@@ -141,10 +142,12 @@ def test_a_complete_current_exception_is_active(
         ({"ticket": ""}, "ticket"),
         ({"ecosystem": "frontend"}, "backend"),
         ({"expires": "soon"}, "date"),
+        ({"approved-by": None}, "approved-by"),
+        ({"approved": "2027-02-01", "expires": "2027-03-01"}, "future"),
     ],
 )
 def test_a_flawed_exception_is_reported_and_never_suppresses(
-    deps: ModuleType, tmp_path: Path, change: dict[str, str], expected: str
+    deps: ModuleType, tmp_path: Path, change: dict[str, Any], expected: str
 ) -> None:
     active, problems = deps.load_exceptions(
         _exceptions(tmp_path, {**EXCEPTION, **change}), TODAY
@@ -167,6 +170,19 @@ def test_an_unreadable_exceptions_file_is_a_problem(
     path = tmp_path / "security-exceptions.json"
     path.write_text("{not json", encoding="utf-8")
     assert deps.load_exceptions(path, TODAY)[1]
+
+
+@pytest.mark.parametrize(
+    "content",
+    ['{"exceptions": null}', '{"exceptions": ["PYSEC-1"]}', '{"exceptions": {}}'],
+)
+def test_a_wrongly_shaped_exceptions_file_is_a_problem_not_a_crash(
+    deps: ModuleType, tmp_path: Path, content: str
+) -> None:
+    path = tmp_path / "security-exceptions.json"
+    path.write_text(content, encoding="utf-8")
+    active, problems = deps.load_exceptions(path, TODAY)
+    assert active == [] and problems
 
 
 def test_pip_audit_ignores_only_active_exceptions(
