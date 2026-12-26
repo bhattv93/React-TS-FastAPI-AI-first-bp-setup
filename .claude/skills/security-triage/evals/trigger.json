@@ -1,0 +1,14 @@
+{
+  "skill": "security-triage",
+  "manual_only": false,
+  "should_trigger": [
+    "pip-audit failed in CI with a high severity vulnerability in cryptography. What do we do about it?",
+    "Dependabot opened an alert for lodash. Triage it.",
+    "CodeQL flagged a path injection alert in the backend. Decide how to handle it."
+  ],
+  "should_not_trigger": [
+    "Add httpx as a new dependency of the backend.",
+    "Explain what Dependabot is and how it is configured here.",
+    "Rename the services folder in the frontend to api-clients."
+  ]
+}

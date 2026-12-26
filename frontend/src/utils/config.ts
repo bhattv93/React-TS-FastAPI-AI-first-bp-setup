@@ -13,10 +13,29 @@ export class ConfigError extends UserFacingError {
 
 let current: AppConfig | undefined;
 
+const HTTP_URL = /^https?:\/\/\S+$/i;
+
+/**
+ * An empty string (same-origin) or an absolute http(s) URL written out in full, with no
+ * surrounding whitespace and no credentials (the file is served to every browser).
+ * Anything else could send API calls somewhere unexpected.
+ */
+function isApiBaseUrl(value: unknown): value is string {
+  if (typeof value !== 'string') return false;
+  if (value === '') return true;
+  if (!HTTP_URL.test(value)) return false;
+  try {
+    const { username, password } = new URL(value);
+    return username === '' && password === '';
+  } catch {
+    return false;
+  }
+}
+
 function isAppConfig(value: unknown): value is AppConfig {
   if (typeof value !== 'object' || value === null) return false;
   const candidate = value as Record<string, unknown>;
-  return typeof candidate.apiBaseUrl === 'string' && typeof candidate.env === 'string';
+  return isApiBaseUrl(candidate.apiBaseUrl) && typeof candidate.env === 'string';
 }
 
 /** Fetch and validate `/config.json`. Must complete before the app renders. */
@@ -27,7 +46,9 @@ export async function loadConfig(fetcher: typeof fetch = fetch): Promise<AppConf
   }
   const raw: unknown = await response.json();
   if (!isAppConfig(raw)) {
-    throw new ConfigError('config.json is missing "apiBaseUrl" or "env"');
+    throw new ConfigError(
+      'config.json needs "env" and an "apiBaseUrl" that is empty or an http(s) URL',
+    );
   }
   current = raw;
   return raw;

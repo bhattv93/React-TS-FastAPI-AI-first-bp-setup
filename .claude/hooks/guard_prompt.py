@@ -96,6 +96,8 @@ def main() -> int:
         payload = json.load(sys.stdin)
     except json.JSONDecodeError:
         return 0  # not our payload; never block on a parse problem
+    if not isinstance(payload, dict):
+        return 0  # not a prompt payload; never block on a shape problem
     kinds = find_sensitive(str(payload.get("prompt") or ""))
     if not kinds:
         return 0

@@ -89,10 +89,14 @@ def main() -> int:
     int
         ``2`` to block the tool call, ``0`` to allow it.
     """
-    payload = json.load(sys.stdin)
-    file_path = payload.get("tool_input", {}).get("file_path") or payload.get(
-        "tool_input", {}
-    ).get("notebook_path")
+    try:
+        payload = json.load(sys.stdin)
+    except json.JSONDecodeError:
+        return 0  # not our payload; never block on a parse problem
+    tool_input = payload.get("tool_input") if isinstance(payload, dict) else None
+    if not isinstance(tool_input, dict):
+        return 0
+    file_path = tool_input.get("file_path") or tool_input.get("notebook_path")
     if not file_path:
         return 0
     root = Path(

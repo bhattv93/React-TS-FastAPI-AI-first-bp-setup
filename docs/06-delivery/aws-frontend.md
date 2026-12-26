@@ -51,7 +51,9 @@ To build once and promote the same artifact, **runtime config** is used instead 
 - `public/config.json` (local defaults) is replaced per environment at deploy time:
   `{ "apiBaseUrl": "", "env": "staging" }`. An empty `apiBaseUrl` means same-origin (CloudFront routes
   `/api/*` to the backend); other keys such as a RUM monitor ID are added when needed.
-- `src/utils/config.ts` fetches it once at boot, before rendering.
+- `src/utils/config.ts` fetches it once at boot, before rendering. It refuses an `apiBaseUrl` that is neither
+  empty nor a full `http(s)` URL, or that has surrounding spaces or a username and password in it, so a bad
+  deploy fails loudly instead of sending API calls somewhere unexpected.
 - `VITE_*` build-time variables are reserved for values that are truly constant across environments.
 - **No secrets, ever.** Everything shipped to the browser is public.
 

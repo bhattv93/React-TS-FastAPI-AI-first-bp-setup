@@ -20,6 +20,7 @@ A test fails if a recipe is added to the `justfile` and missing here.
 | `just init --key ACME --product acme --org acme-inc` | Lists the placeholder replacements; adds nothing until `--yes` |
 | `just doctor` | Checks tools, hooks, Docker, ports and leftover placeholders; `--strict` fails on warnings |
 | `just adr-new Use Postgres for storage` | Creates the next-numbered ADR from the template (the `adr-new` skill runs it) |
+| `just skill-evals --dry-run` | Lists the skill trigger prompts; without `--dry-run` it calls the model (about 50 short runs) and reports which skills fired where they should |
 | `just coverage-gaps` | Ranks the files with the most untested lines and branches, from the coverage reports (the `generate-tests` skill runs it) |
 | `just bootstrap-repo` | Compares the live GitHub settings with the code and lists the differences; changes nothing until `--apply` |
 

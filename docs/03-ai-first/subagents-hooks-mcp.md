@@ -35,7 +35,7 @@ Rules:
 
 ## Hooks (`.claude/settings.json`) are the enforcement layer
 
-> **Built:** `guard_protected_files.py` (PreToolUse), `format_changed_file.py` (PostToolUse), `session_context.py` (SessionStart), all covered by unit tests and run with `uv run --no-project python`. The other rows are planned.
+> **Built:** every hook in the table below, all covered by unit tests and run with `uv run --no-project python`. The `Stop` row is optional and off by default.
 
 Instruction files are advisory. Hooks are deterministic, but narrow: `guard_protected_files.py` sees only the
 agent's edit tools (`Edit`, `Write`, `MultiEdit`, `NotebookEdit`), and permission rules match command text, so
@@ -44,7 +44,10 @@ backstops that apply to everyone are CI and git: the `gate` check, the generated
 and the check that fails a pull request that modifies, renames or deletes an applied Flyway migration. Hook
 scripts live in `.claude/hooks/` as Python run
 through `uv run --no-project python …`, so they work on Windows and Unix. They receive the tool call as JSON
-on stdin, and exit code `2` blocks the call, with the reason on stderr sent back to Claude.
+on stdin, and exit code `2` blocks the call, with the reason on stderr sent back to Claude. A hook that cannot
+read its payload (not JSON, or not an object) allows the action and prints nothing: a parse problem must never
+stop the agent's work. A test runs every hook against such payloads, and `just doctor` reports a hook that
+cannot start at all.
 
 | Event | Matcher | Script | Behaviour |
 |-------|---------|--------|-----------|

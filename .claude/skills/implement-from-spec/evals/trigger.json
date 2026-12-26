@@ -1,0 +1,10 @@
+{
+  "skill": "implement-from-spec",
+  "manual_only": true,
+  "should_trigger": [
+    "Implement docs/specs/AIFS-0001.md.",
+    "The spec for AIFS-0007 is approved. Build it test first.",
+    "Start implementing the approved spec."
+  ],
+  "should_not_trigger": []
+}

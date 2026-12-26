@@ -85,7 +85,11 @@ Use the `skill-creator` plugin's eval loop:
    (for example, "add a page" should not trigger `new-api-endpoint`). Target ≥90% correct.
 2. **Output evals:** run the skill on 2–3 realistic tasks in a scratch branch. Every result must pass
    `just check` without manual fixes.
-3. Record the eval prompts in `<skill>/evals/` so they can be re-run when the skill changes.
+3. Record the eval prompts in `<skill>/evals/trigger.json` so they can be re-run when the skill changes:
+   `just skill-evals --skill <name>` runs one skill (a real model call, about a minute for six prompts), and
+   `just skill-evals --dry-run` lists the prompts. A run stops at the model's first skill call. Results vary
+   from run to run and a model run can fail partway, so a single miss is a prompt to look at, not proof; the
+   latest full results are in [skill-eval-results.md](skill-eval-results.md).
 4. Smoke-test in **Copilot** too: invoke it as `/name` in VS Code agent mode and confirm it behaves the same.
 
 ## 6. Lifecycle

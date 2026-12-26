@@ -64,6 +64,10 @@ adr-new *title:
 coverage-gaps *args:
     uv run --no-project python .claude/skills/generate-tests/scripts/coverage_gaps.py {{args}}
 
+# Check that each skill fires for its prompts and stays silent for near-misses. Calls the model; `--dry-run` lists the cases only.
+skill-evals *args:
+    uv run --no-project python scripts/skill_evals.py {{args}}
+
 # API with hot reload on http://localhost:8000 (run `just db-up` first).
 [working-directory: 'backend']
 dev-backend:

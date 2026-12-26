@@ -234,3 +234,44 @@ def test_main_emits_context_only_on_a_story_branch(
     _stdin(monkeypatch, {})
     assert session.main() == 0
     assert capsys.readouterr().out == ""
+
+
+# ------------------------------------------------------------------- fail open on bad input
+
+ALL_HOOKS = [
+    "guard_bash",
+    "guard_prompt",
+    "guard_protected_files",
+    "format_changed_file",
+    "session_context",
+]
+
+
+@pytest.mark.parametrize("hook", ALL_HOOKS)
+@pytest.mark.parametrize(
+    "raw",
+    [
+        "not json",
+        "",
+        "[]",
+        '"text"',
+        "null",
+        '{"tool_input": "x"}',
+        '{"tool_input": ["x"]}',
+        '{"prompt": ["x"]}',
+    ],
+)
+def test_hooks_fail_open_on_a_payload_they_cannot_read(
+    hook: str,
+    raw: str,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """A hook that cannot read its payload allows the action and says nothing."""
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
+    monkeypatch.setattr("sys.stdin", io.StringIO(raw))
+    assert _load(hook).main() == 0
+    captured = capsys.readouterr()
+    assert captured.out == ""
+    assert captured.err == ""

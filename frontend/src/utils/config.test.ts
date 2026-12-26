@@ -25,6 +25,32 @@ describe('loadConfig', () => {
     await expect(loadConfig(fetcher)).rejects.toBeInstanceOf(ConfigError);
   });
 
+  it.each(['https://api.example.com', 'http://localhost:8000', ''])(
+    'accepts apiBaseUrl %j',
+    async (apiBaseUrl) => {
+      const fetcher = vi.fn().mockResolvedValue(jsonResponse({ apiBaseUrl, env: 'dev' }));
+      await expect(loadConfig(fetcher)).resolves.toEqual({ apiBaseUrl, env: 'dev' });
+    },
+  );
+
+  it.each([
+    'javascript:alert(1)',
+    'ftp://files.example.com',
+    'api.example.com',
+    '//evil.example',
+    ' https://api.example.com',
+    'https://api.example.com ',
+    'https://user:secret@api.example.com',
+    'https:api.example.com',
+    'http://',
+    'http://[unclosed',
+    42,
+    null,
+  ])('rejects apiBaseUrl %j because it is not empty or an http(s) URL', async (apiBaseUrl) => {
+    const fetcher = vi.fn().mockResolvedValue(jsonResponse({ apiBaseUrl, env: 'dev' }));
+    await expect(loadConfig(fetcher)).rejects.toBeInstanceOf(ConfigError);
+  });
+
   it('rejects non-object JSON', async () => {
     const fetcher = vi.fn().mockResolvedValue(jsonResponse('nope'));
     await expect(loadConfig(fetcher)).rejects.toBeInstanceOf(ConfigError);

@@ -70,7 +70,10 @@ def main() -> int:
     int
         Always ``0``.
     """
-    json.load(sys.stdin)  # payload is not needed, but must be consumed
+    try:
+        json.load(sys.stdin)  # payload is not needed, but must be consumed
+    except json.JSONDecodeError:
+        pass  # still useful without it: the branch tells us the story
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".").resolve()
     result = subprocess.run(
         ["git", "branch", "--show-current"],

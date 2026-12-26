@@ -151,7 +151,10 @@ def main() -> int:
         payload = json.load(sys.stdin)
     except json.JSONDecodeError:
         return 0
-    command = (payload.get("tool_input") or {}).get("command") or ""
+    tool_input = payload.get("tool_input") if isinstance(payload, dict) else None
+    if not isinstance(tool_input, dict):
+        return 0  # not a tool call we understand; never block on a shape problem
+    command = tool_input.get("command") or ""
     verdict = evaluate(str(command))
     if verdict is None:
         return 0
