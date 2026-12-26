@@ -148,8 +148,8 @@ def main() -> int:
         user should confirm).
     """
     try:
-        payload = json.load(sys.stdin)
-    except json.JSONDecodeError:
+        payload = json.load(sys.stdin.buffer)  # UTF-8, not the locale
+    except ValueError:  # bad JSON or bad bytes
         return 0
     tool_input = payload.get("tool_input") if isinstance(payload, dict) else None
     if not isinstance(tool_input, dict):

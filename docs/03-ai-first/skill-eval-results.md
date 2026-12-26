@@ -6,6 +6,11 @@ last-reviewed: 2026-12-26
 
 # Skill trigger evaluation results
 
+> **Do not rely on these numbers.** The harness that produced them could count a crashed or timed-out run as a
+> pass or a miss, and its overall figure included 12 manual-only cases that could not fail. Re-read for
+> model-invocable skills only, the same run is 31 of 36 (86.1%): 13 of 18 prompts fired and 18 of 18
+> near-misses stayed silent. The harness is fixed, but no complete run has been made with it yet.
+
 Run on 2026-12-26 with `sonnet` through `just skill-evals`. Prompts live in `.claude/skills/<name>/evals/trigger.json`; how to read them is in [skill-authoring-guide.md](skill-authoring-guide.md). A model-invocable skill must fire for its prompts and stay silent for near-misses; a manual-only skill must never fire on its own.
 
 **Overall: 89.6% correct** (target 90%).

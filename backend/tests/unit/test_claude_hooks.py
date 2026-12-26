@@ -35,8 +35,14 @@ def session_fixture() -> ModuleType:
     return _load("session_context")
 
 
+def _pipe(raw: bytes) -> io.TextIOWrapper:
+    """Stdin as Windows gives it to a hook: real bytes behind a cp1252 text layer."""
+    return io.TextIOWrapper(io.BytesIO(raw), encoding="cp1252")
+
+
 def _stdin(monkeypatch: pytest.MonkeyPatch, payload: dict[str, object]) -> None:
-    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
+    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    monkeypatch.setattr("sys.stdin", _pipe(raw))
 
 
 # ---------------------------------------------------------------- guard_protected_files
@@ -259,19 +265,40 @@ ALL_HOOKS = [
         '{"tool_input": "x"}',
         '{"tool_input": ["x"]}',
         '{"prompt": ["x"]}',
+        '{"tool_input": {"file_path": 42}}',
+        '{"tool_input": {"file_path": ["x"]}}',
+        '{"tool_input": {"notebook_path": 42}}',
+        b'{"prompt": "\x9d", "tool_input": {}}',
     ],
 )
 def test_hooks_fail_open_on_a_payload_they_cannot_read(
     hook: str,
-    raw: str,
+    raw: str | bytes,
     monkeypatch: pytest.MonkeyPatch,
     tmp_path: Path,
     capsys: pytest.CaptureFixture[str],
 ) -> None:
     """A hook that cannot read its payload allows the action and says nothing."""
     monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
-    monkeypatch.setattr("sys.stdin", io.StringIO(raw))
+    data = raw if isinstance(raw, bytes) else raw.encode("utf-8")
+    monkeypatch.setattr("sys.stdin", _pipe(data))
     assert _load(hook).main() == 0
     captured = capsys.readouterr()
     assert captured.out == ""
     assert captured.err == ""
+
+
+def test_session_context_still_reports_the_story_without_a_readable_payload(
+    session: ModuleType,
+    monkeypatch: pytest.MonkeyPatch,
+    tmp_path: Path,
+    capsys: pytest.CaptureFixture[str],
+) -> None:
+    """The branch alone identifies the story, so a bad payload does not silence this hook."""
+    subprocess.run(
+        ["git", "init", "-q", "-b", "feature/AIFS-0001/x", str(tmp_path)], check=True
+    )
+    monkeypatch.setenv("CLAUDE_PROJECT_DIR", str(tmp_path))
+    monkeypatch.setattr("sys.stdin", _pipe(b"not json"))
+    assert session.main() == 0
+    assert "AIFS-0001" in capsys.readouterr().out

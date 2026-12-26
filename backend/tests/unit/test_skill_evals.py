@@ -295,3 +295,121 @@ def test_a_result_event_that_reports_an_error_is_a_failed_run(ev: ModuleType) ->
 )
 def test_anything_else_is_not_a_failed_run(ev: ModuleType, line: str) -> None:
     assert not ev.is_failed_run(line)
+
+
+# ------------------------------------------------------------------- one run, start to end
+
+
+def _fake_cli(ev: ModuleType, monkeypatch: pytest.MonkeyPatch, code: str) -> None:
+    """Stand a small Python program in for ``claude``."""
+    monkeypatch.setattr(ev, "build_command", lambda *_: [sys.executable, "-c", code])
+
+
+def _printing(lines: list[str]) -> str:
+    return f"print({chr(10).join(lines)!r})"
+
+
+def test_a_cli_that_dies_without_a_result_is_an_error_not_silence(
+    ev: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _fake_cli(ev, monkeypatch, "import sys; sys.exit('not logged in')")
+    result = ev.run_case(ev.Case("a", "p", False), "claude", "sonnet", 0.5, 30)
+    assert not result.ok
+    assert result.error == "the run ended without a result (exit code 1)"
+
+
+def test_a_cli_that_hangs_is_a_timeout_not_silence(
+    ev: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _fake_cli(ev, monkeypatch, "import time; time.sleep(60)")
+    result = ev.run_case(ev.Case("a", "p", False), "claude", "sonnet", 0.5, 2)
+    assert not result.ok
+    assert result.error == "no answer within 2s"
+
+
+@pytest.mark.parametrize(
+    "lines",
+    [[_line("result", is_error=False)], [_tool("Read")] * 10],
+    ids=["run finished", "tool budget used up"],
+)
+def test_a_healthy_run_without_a_skill_counts_as_silence(
+    ev: ModuleType, monkeypatch: pytest.MonkeyPatch, lines: list[str]
+) -> None:
+    _fake_cli(ev, monkeypatch, _printing(lines))
+    result = ev.run_case(ev.Case("a", "p", False), "claude", "sonnet", 0.5, 30)
+    assert (result.ok, result.invoked, result.error) == (True, None, None)
+
+
+def test_a_healthy_run_reports_the_skill(
+    ev: ModuleType, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _fake_cli(ev, monkeypatch, _printing(_skill("a")))
+    result = ev.run_case(ev.Case("a", "p", True), "claude", "sonnet", 0.5, 30)
+    assert (result.ok, result.invoked) == (True, "a")
+
+
+# ------------------------------------------------------------------- what the score counts
+
+Outcome = tuple[bool, str | None, bool, str | None]  # expect, invoked, manual, error
+
+
+def _results(ev: ModuleType, *outcomes: Outcome) -> list[object]:
+    return [
+        ev.Result(ev.Case("a", "p", expect, manual), invoked, error)
+        for expect, invoked, manual, error in outcomes
+    ]
+
+
+def test_manual_only_cases_are_left_out_of_the_score(ev: ModuleType) -> None:
+    results = _results(ev, (True, None, False, None), (False, None, True, None))
+    assert ev.score(results) == 0.0
+
+
+def test_load_cases_marks_manual_only_cases(ev: ModuleType, tmp_path: Path) -> None:
+    root = _write(tmp_path, "beta", _eval("beta", True, ["a"], []))
+    assert [c.manual_only for c in ev.load_cases(root)] == [True]
+
+
+def test_report_shows_each_slice_separately(ev: ModuleType) -> None:
+    results = _results(
+        ev,
+        (True, "a", False, None),
+        (True, None, False, None),
+        (False, None, False, None),
+        (False, None, True, None),
+    )
+    text = ev.report(results, "sonnet")
+    assert "**Model-invocable skills: 66.7% correct**" in text
+    assert "| Should fire | 1 | 2 |" in text
+    assert "| Should stay silent | 1 | 1 |" in text
+    assert "| Manual-only, never on its own | 1 | 1 |" in text
+
+
+@pytest.mark.parametrize(
+    ("outcomes", "met"),
+    [
+        ([(True, "a", False, None)], True),
+        ([(True, None, False, None)], False),
+        ([(False, None, True, None)], True),
+        ([(True, "a", False, None), (False, "a", True, None)], False),
+        ([(True, "a", False, None), (False, None, True, "crashed")], False),
+    ],
+    ids=["good", "below target", "manual only", "manual skill fired", "errored run"],
+)
+def test_the_run_fails_on_a_low_score_a_fired_manual_skill_or_an_error(
+    ev: ModuleType, outcomes: list[Outcome], met: bool
+) -> None:
+    assert ev.meets_target(_results(ev, *outcomes)) is met
+
+
+def test_a_failed_run_says_why(ev: ModuleType, monkeypatch: pytest.MonkeyPatch) -> None:
+    line = _line("result", is_error=True, result="You have reached your usage limit")
+    _fake_cli(ev, monkeypatch, _printing([line]))
+    result = ev.run_case(ev.Case("a", "p", False), "claude", "sonnet", 0.5, 30)
+    assert result.error == "the run failed: You have reached your usage limit"
+
+
+def test_report_gives_no_score_when_runs_failed(ev: ModuleType) -> None:
+    results = _results(ev, (True, "a", False, None), (True, None, False, "limit"))
+    text = ev.report(results, "sonnet")
+    assert "**Model-invocable skills: not measured, 1 run failed**" in text

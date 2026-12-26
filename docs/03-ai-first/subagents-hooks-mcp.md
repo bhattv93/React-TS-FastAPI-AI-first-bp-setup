@@ -44,10 +44,12 @@ backstops that apply to everyone are CI and git: the `gate` check, the generated
 and the check that fails a pull request that modifies, renames or deletes an applied Flyway migration. Hook
 scripts live in `.claude/hooks/` as Python run
 through `uv run --no-project python …`, so they work on Windows and Unix. They receive the tool call as JSON
-on stdin, and exit code `2` blocks the call, with the reason on stderr sent back to Claude. A hook that cannot
-read its payload (not JSON, or not an object) allows the action and prints nothing: a parse problem must never
-stop the agent's work. A test runs every hook against such payloads, and `just doctor` reports a hook that
-cannot start at all.
+on stdin, and exit code `2` blocks the call, with the reason on stderr sent back to Claude. Hooks read stdin
+as bytes, so the payload is decoded as UTF-8 whatever the machine's locale. A hook that cannot read its payload
+(bad bytes, not JSON, or a field of the wrong type) allows the action: a parse problem must never stop the
+agent's work. The guards then print nothing; `session_context.py` still reports the story, which it reads from
+the branch. A test runs every hook against such payloads, and `just doctor` reports a hook that cannot start
+at all.
 
 | Event | Matcher | Script | Behaviour |
 |-------|---------|--------|-----------|

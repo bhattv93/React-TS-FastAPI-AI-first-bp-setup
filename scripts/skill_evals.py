@@ -9,6 +9,10 @@ A model-invocable skill must be the first skill the model calls for a ``should_t
 must not be called for a near-miss. A *manual-only* skill (``disable-model-invocation``) must never be
 called by the model, whatever the prompt says, so all of its prompts expect silence.
 
+The target applies to the model-invocable skills only. The harness refuses a model's call to a
+manual-only skill, so those cases cannot show how good a description is; one that does fire, like a
+run that errors, fails the evaluation outright.
+
 Every run is a real ``claude -p`` call, stopped at the first skill call or after ``MAX_TOOL_CALLS`` tool
 calls, so it stays cheap. ``--dry-run`` lists the cases without calling the model.
 
@@ -54,6 +58,7 @@ class Case:
     skill: str
     prompt: str
     expect_trigger: bool
+    manual_only: bool = False
 
 
 @dataclass(frozen=True)
@@ -94,8 +99,8 @@ def load_cases(skills_dir: Path, only: Iterable[str] | None = None) -> list[Case
         if problem:
             raise ValueError(f"{name}: {problem}")
         manual = bool(data["manual_only"])
-        cases += [Case(name, p, not manual) for p in data["should_trigger"]]
-        cases += [Case(name, p, False) for p in data["should_not_trigger"]]
+        cases += [Case(name, p, not manual, manual) for p in data["should_trigger"]]
+        cases += [Case(name, p, False, manual) for p in data["should_not_trigger"]]
     return cases
 
 
@@ -167,6 +172,13 @@ def is_failed_run(line: str) -> bool:
     )
 
 
+def _reason(line: str) -> str:
+    """Return what a failed run's result line says went wrong, on one line."""
+    event = json.loads(line)
+    text = str(event.get("result") or event.get("subtype") or "no reason given")
+    return " ".join(text.split())[:160]
+
+
 def _content(event: dict[str, object]) -> list[dict[str, object]]:
     """Return the content blocks of a stream event, ignoring anything that is not a block."""
     message = event.get("message")
@@ -187,9 +199,43 @@ def summarise(results: list[Result]) -> tuple[dict[str, tuple[int, int]], float]
     return {k: (v[0], v[1]) for k, v in sorted(rows.items())}, overall
 
 
+def _tally(results: list[Result]) -> tuple[int, int]:
+    return sum(r.ok for r in results), len(results)
+
+
+def score(results: list[Result]) -> float | None:
+    """Return the share of model-invocable cases that were correct, or ``None`` without any."""
+    ok, total = _tally([r for r in results if not r.case.manual_only])
+    return ok / total if total else None
+
+
+def meets_target(results: list[Result]) -> bool:
+    """Say whether the run passes: no errors, no manual-only skill fired, and the score is met."""
+    if not results or any(
+        r.error or (r.case.manual_only and not r.ok) for r in results
+    ):
+        return False
+    share = score(results)
+    return share is None or share >= TARGET
+
+
 def report(results: list[Result], model: str) -> str:
     """Render the results as the Markdown page kept under ``docs/03-ai-first/``."""
-    rows, overall = summarise(results)
+    rows, _ = summarise(results)
+    share = score(results)
+    scored = [r for r in results if not r.case.manual_only]
+    slices = (
+        ("Should fire", [r for r in scored if r.case.expect_trigger]),
+        ("Should stay silent", [r for r in scored if not r.case.expect_trigger]),
+        ("Manual-only, never on its own", [r for r in results if r.case.manual_only]),
+    )
+    failures = sum(1 for r in scored if r.error)
+    if failures:
+        headline = f"not measured, {failures} run{'s' if failures > 1 else ''} failed"
+    elif share is None:
+        headline = "not measured"
+    else:
+        headline = f"{share:.1%} correct"
     out = [
         "---",
         "status: draft",
@@ -204,7 +250,17 @@ def report(results: list[Result], model: str) -> str:
         "[skill-authoring-guide.md](skill-authoring-guide.md). A model-invocable skill must fire for its "
         "prompts and stay silent for near-misses; a manual-only skill must never fire on its own.",
         "",
-        f"**Overall: {overall:.1%} correct** (target {TARGET:.0%}).",
+        f"**Model-invocable skills: {headline}** (target {TARGET:.0%}). Manual-only cases are not "
+        "scored: the harness refuses the call, so they cannot show how good a description is.",
+        "",
+        "| Cases | Correct | Total |",
+        "|-------|---------|-------|",
+    ]
+    out += [
+        f"| {name} | {ok} | {n} |"
+        for name, (ok, n) in ((s, _tally(r)) for s, r in slices)
+    ]
+    out += [
         "",
         "| Skill | Correct | Total |",
         "|-------|---------|-------|",
@@ -278,33 +334,44 @@ def run_case(
         encoding="utf-8",
         errors="replace",
     )
-    timer = threading.Timer(timeout, _stop, args=(proc,))
+    expired = threading.Event()
+
+    def expire() -> None:
+        expired.set()  # before the kill: the output closes while this thread is still busy
+        _stop(proc)
+
+    timer = threading.Timer(timeout, expire)
     timer.start()
     try:
         assert proc.stdout is not None
         failed: list[str] = []
+        ran_dry: list[bool] = []
 
         def watched(stream: Iterable[str]) -> Iterable[str]:
             for line in stream:
                 if is_failed_run(line):
-                    failed.append(line[:160])
+                    failed.append(_reason(line))
                 yield line
+            ran_dry.append(True)  # the output ended: no result, skill or tool cap
 
         invoked = skill_from_stream(watched(proc.stdout))
-        timed_out = not timer.is_alive()
     finally:
         timer.cancel()
         _stop(proc)
         proc.wait()
-    if timed_out and invoked is None:
+    if expired.is_set() and invoked is None:
         return Result(case, None, f"no answer within {timeout}s")
     if failed and invoked is None:
         return Result(case, None, f"the run failed: {failed[0]}")
+    if ran_dry and invoked is None:
+        return Result(
+            case, None, f"the run ended without a result (exit code {proc.returncode})"
+        )
     return Result(case, invoked or None, None)
 
 
 def main(argv: list[str] | None = None) -> int:
-    """Run the evaluations; return ``1`` when the overall accuracy is below the target."""
+    """Run the evaluations; return ``1`` when they do not meet the target."""
     parser = argparse.ArgumentParser(description=__doc__.split("\n")[0])
     parser.add_argument("--skill", action="append", help="only this skill (repeatable)")
     parser.add_argument(
@@ -368,7 +435,7 @@ def main(argv: list[str] | None = None) -> int:
     print(text)
     if args.report:
         args.report.write_text(text, encoding="utf-8")
-    return 0 if summarise(results)[1] >= TARGET else 1
+    return 0 if meets_target(results) else 1
 
 
 if __name__ == "__main__":

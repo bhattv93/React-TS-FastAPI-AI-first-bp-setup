@@ -82,7 +82,9 @@ argument-hint: "[resource] [method]"
 Use the `skill-creator` plugin's eval loop:
 
 1. **Trigger evals:** about 5 prompts that *should* trigger the skill and about 5 near-misses that should not
-   (for example, "add a page" should not trigger `new-api-endpoint`). Target ≥90% correct.
+   (for example, "add a page" should not trigger `new-api-endpoint`). Target ≥90% correct for skills the
+   model can invoke. A `disable-model-invocation` skill needs no near-misses and is not scored, but it must
+   never fire.
 2. **Output evals:** run the skill on 2–3 realistic tasks in a scratch branch. Every result must pass
    `just check` without manual fixes.
 3. Record the eval prompts in `<skill>/evals/trigger.json` so they can be re-run when the skill changes:

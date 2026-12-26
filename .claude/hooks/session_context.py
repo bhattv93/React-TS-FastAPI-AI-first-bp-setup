@@ -71,8 +71,8 @@ def main() -> int:
         Always ``0``.
     """
     try:
-        json.load(sys.stdin)  # payload is not needed, but must be consumed
-    except json.JSONDecodeError:
+        json.load(sys.stdin.buffer)  # payload is not needed, but must be consumed
+    except ValueError:
         pass  # still useful without it: the branch tells us the story
     root = Path(os.environ.get("CLAUDE_PROJECT_DIR") or ".").resolve()
     result = subprocess.run(

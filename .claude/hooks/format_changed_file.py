@@ -70,14 +70,14 @@ def main() -> int:
         Always ``0``: formatting problems never block an edit.
     """
     try:
-        payload = json.load(sys.stdin)
-    except json.JSONDecodeError:
+        payload = json.load(sys.stdin.buffer)  # UTF-8, not the locale
+    except ValueError:  # bad JSON or bad bytes
         return 0  # not our payload; formatting never blocks an edit
     tool_input = payload.get("tool_input") if isinstance(payload, dict) else None
     if not isinstance(tool_input, dict):
         return 0
     file_path = tool_input.get("file_path")
-    if not file_path:
+    if not isinstance(file_path, str) or not file_path:
         return 0
     root = Path(
         os.environ.get("CLAUDE_PROJECT_DIR") or payload.get("cwd") or "."

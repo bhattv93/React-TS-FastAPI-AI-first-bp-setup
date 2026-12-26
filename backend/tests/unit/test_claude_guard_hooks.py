@@ -38,8 +38,14 @@ def bash_fixture() -> ModuleType:
     return _load("guard_bash")
 
 
+def _pipe(raw: bytes) -> io.TextIOWrapper:
+    """Stdin as Windows gives it to a hook: real bytes behind a cp1252 text layer."""
+    return io.TextIOWrapper(io.BytesIO(raw), encoding="cp1252")
+
+
 def _stdin(monkeypatch: pytest.MonkeyPatch, payload: object) -> None:
-    monkeypatch.setattr("sys.stdin", io.StringIO(json.dumps(payload)))
+    raw = json.dumps(payload, ensure_ascii=False).encode("utf-8")
+    monkeypatch.setattr("sys.stdin", _pipe(raw))
 
 
 # --- guard_prompt --------------------------------------------------------------------------------------
@@ -329,3 +335,16 @@ def test_every_rule_path_matches_a_file(rule: Path) -> None:
 )
 def test_the_new_rules_exist(name: str) -> None:
     assert (ROOT / ".claude" / "rules" / name).exists()
+
+
+# --- encoding ------------------------------------------------------------------------------------------
+
+
+@pytest.mark.parametrize("quotes", ['""', "\u201c\u201d", "\u2018\u2019"])
+def test_guard_prompt_sees_a_key_next_to_non_ascii_text(
+    prompt: ModuleType, monkeypatch: pytest.MonkeyPatch, quotes: str
+) -> None:
+    """Claude Code sends UTF-8; read as cp1252, a curly quote glues a letter onto the key."""
+    key = "AKIA" + "IOSFODNN7EXAMPLE"
+    _stdin(monkeypatch, {"prompt": f"my key is {quotes[0]}{key}{quotes[1]}"})
+    assert prompt.main() == 2
