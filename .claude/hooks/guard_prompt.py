@@ -93,9 +93,11 @@ def main() -> int:
         ``2`` to block the prompt, ``0`` to let it through.
     """
     try:
-        payload = json.load(sys.stdin)
-    except json.JSONDecodeError:
+        payload = json.load(sys.stdin.buffer)  # UTF-8, not the locale
+    except ValueError:  # bad JSON or bad bytes
         return 0  # not our payload; never block on a parse problem
+    if not isinstance(payload, dict):
+        return 0  # not a prompt payload; never block on a shape problem
     kinds = find_sensitive(str(payload.get("prompt") or ""))
     if not kinds:
         return 0

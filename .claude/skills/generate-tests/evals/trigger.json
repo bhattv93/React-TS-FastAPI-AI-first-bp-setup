@@ -1,0 +1,14 @@
+{
+  "skill": "generate-tests",
+  "manual_only": false,
+  "should_trigger": [
+    "Our backend coverage dropped below 80 percent. Find what is untested and write tests for it.",
+    "Nothing covers the helpers in the utils folder. Add tests for them.",
+    "Where are our biggest test coverage gaps? Close the worst one."
+  ],
+  "should_not_trigger": [
+    "The test in test_users.py is failing with an assertion error. Work out why.",
+    "Explain which coverage thresholds the CI enforces and where they are configured.",
+    "Create a new reusable React component called Badge."
+  ]
+}

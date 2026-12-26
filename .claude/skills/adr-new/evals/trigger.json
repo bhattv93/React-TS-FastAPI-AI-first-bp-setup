@@ -1,0 +1,10 @@
+{
+  "skill": "adr-new",
+  "manual_only": true,
+  "should_trigger": [
+    "Write an ADR for choosing Redis as our cache.",
+    "We decided to standardise on pnpm. Document that decision.",
+    "Create the next ADR about dropping the Lambda runtime."
+  ],
+  "should_not_trigger": []
+}

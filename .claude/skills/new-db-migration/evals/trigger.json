@@ -1,0 +1,14 @@
+{
+  "skill": "new-db-migration",
+  "manual_only": false,
+  "should_trigger": [
+    "Add a nullable archived_at timestamp column to the projects table.",
+    "Create a new audit_events table with an id, an actor and a created_at column.",
+    "Add an index on orders.customer_id."
+  ],
+  "should_not_trigger": [
+    "Show me what columns the users table currently has.",
+    "Add an endpoint that lists users.",
+    "Explain how expand and contract migrations work."
+  ]
+}

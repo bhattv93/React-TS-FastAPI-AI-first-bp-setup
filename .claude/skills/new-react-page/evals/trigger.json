@@ -1,0 +1,14 @@
+{
+  "skill": "new-react-page",
+  "manual_only": false,
+  "should_trigger": [
+    "Add an Orders page at /orders that loads its data from the API.",
+    "Create a new screen for the user profile, with a route.",
+    "Add a /reports route and a page that shows the report list."
+  ],
+  "should_not_trigger": [
+    "Build a reusable Card component for the design system.",
+    "Add a backend endpoint that returns the reports.",
+    "Rename the Home page file to Landing."
+  ]
+}

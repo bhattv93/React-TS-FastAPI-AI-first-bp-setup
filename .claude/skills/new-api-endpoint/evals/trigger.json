@@ -1,0 +1,14 @@
+{
+  "skill": "new-api-endpoint",
+  "manual_only": false,
+  "should_trigger": [
+    "Add a GET /api/v1/orders endpoint that lists orders with pagination.",
+    "I need a POST endpoint that creates a project, with its schemas and tests.",
+    "Scaffold a PATCH route for /api/v1/items/{id}."
+  ],
+  "should_not_trigger": [
+    "Add a nullable archived_at column to the projects table.",
+    "Explain how the error envelope works in the backend.",
+    "Add an Orders page to the frontend that lists orders."
+  ]
+}

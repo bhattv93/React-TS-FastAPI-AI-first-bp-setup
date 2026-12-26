@@ -1,0 +1,10 @@
+{
+  "skill": "jira-story-to-spec",
+  "manual_only": true,
+  "should_trigger": [
+    "Turn Jira story AIFS-0012 into a spec.",
+    "Write a spec for this story: users can reset their password.",
+    "Start story AIFS-0003."
+  ],
+  "should_not_trigger": []
+}

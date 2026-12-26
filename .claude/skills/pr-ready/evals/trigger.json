@@ -1,0 +1,10 @@
+{
+  "skill": "pr-ready",
+  "manual_only": true,
+  "should_trigger": [
+    "I am done. Get this ready for a pull request.",
+    "Run the final checklist before I open the PR.",
+    "Draft the PR title and body for this change."
+  ],
+  "should_not_trigger": []
+}

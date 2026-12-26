@@ -1,0 +1,14 @@
+{
+  "skill": "new-react-component",
+  "manual_only": false,
+  "should_trigger": [
+    "Create a reusable Avatar component with size variants.",
+    "Add a small presentational Tooltip building block under components.",
+    "I need a Badge component with typed props and a test."
+  ],
+  "should_not_trigger": [
+    "Add a /settings page with its own route and data hook.",
+    "Fix the TypeScript error in the StatusBadge component.",
+    "Explain how Tailwind is set up in the frontend."
+  ]
+}
