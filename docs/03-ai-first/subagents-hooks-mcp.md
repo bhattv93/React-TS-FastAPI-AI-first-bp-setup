@@ -58,6 +58,9 @@ on stdin, and exit code `2` blocks the call, with the reason on stderr sent back
 The full gates (mypy, pytest, coverage) are **not** hooks, because they are too slow per edit. They run in
 `just check`, pre-commit and CI.
 
+Which of these hooks have been seen firing in a real session, and which have not, is recorded in
+[live-fire-proof.md](live-fire-proof.md).
+
 ## Permissions (`.claude/settings.json`)
 
 ```jsonc
