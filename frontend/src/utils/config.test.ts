@@ -32,6 +32,14 @@ describe('loadConfig', () => {
 });
 
 describe('getConfig', () => {
+  it('fails loudly when the configuration has not been loaded', async () => {
+    // `current` is module state, so load a fresh copy that no other test has touched.
+    vi.resetModules();
+    const fresh = await import('./config');
+    expect(() => fresh.getConfig()).toThrow(/has not been loaded/);
+    expect(() => fresh.getConfig()).toThrow(fresh.ConfigError);
+  });
+
   it('returns what setConfig stored', () => {
     setConfig({ apiBaseUrl: 'https://api.example.com', env: 'prod' });
     expect(getConfig().apiBaseUrl).toBe('https://api.example.com');
